@@ -756,10 +756,26 @@ function Contact({ lang }) {
 /* PAGE                                                                */
 /* ------------------------------------------------------------------ */
 
+// Intro : jouée à l'arrivée sur le site, jamais lors d'une navigation interne,
+// et pas plus d'une fois toutes les 30 minutes (rechargements compris)
+const INTRO_KEY = 'mrdims_intro_at';
+const INTRO_COOLDOWN = 30 * 60 * 1000;
+let introCheckedThisLoad = false;
+
+function shouldPlayIntro() {
+    if (introCheckedThisLoad) return false;
+    introCheckedThisLoad = true;
+    try {
+        const last = Number(localStorage.getItem(INTRO_KEY));
+        if (last && Date.now() - last < INTRO_COOLDOWN) return false;
+        localStorage.setItem(INTRO_KEY, String(Date.now()));
+    } catch (e) {}
+    return true;
+}
+
 export default function Welcome({ projects = [], blogs = [] }) {
     const { lang } = useLanguage() || { lang: 'fr' };
-    // Intro jouée à chaque arrivée sur la landing
-    const [showIntro, setShowIntro] = useState(true);
+    const [showIntro, setShowIntro] = useState(shouldPlayIntro);
 
     return (
         <BlueprintLayout>
