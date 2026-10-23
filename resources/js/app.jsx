@@ -12,7 +12,8 @@ loadGoogleTranslate();
 const appName = import.meta.env.VITE_APP_NAME || 'MR DIM\'S Portfolio';
 
 createInertiaApp({
-    title: (title) => `${title} - ${appName}`,
+    // Le titre complet est construit par le composant SEO
+    title: (title) => title || appName,
     resolve: (name) =>
         resolvePageComponent(
             `./Pages/${name}.jsx`,

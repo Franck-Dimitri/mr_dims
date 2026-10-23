@@ -103,10 +103,17 @@ export default function Show({ blog, recentBlogs = [] }) {
     return (
         <BlueprintLayout>
             <SEO
-                title={`${blog.title} — Mr Dim's`}
+                type="article"
+                title={blog.title}
                 description={blog.meta_description || blog.title}
-                keywords={`${blog.title}, Blog, Franck Dimitri, Mr Dim's`}
                 image={blog.image}
+                article={{
+                    headline: blog.title,
+                    publishedTime: blog.published_at,
+                    modifiedTime: blog.updated_at,
+                    wordCount: (blog.markdown_content || '').split(/\s+/).filter(Boolean).length,
+                }}
+                breadcrumbs={[{ name: 'Blog', path: '/blog' }, { name: blog.title, path: `/blog/${blog.slug}` }]}
             />
 
             {/* Barre de progression de lecture */}

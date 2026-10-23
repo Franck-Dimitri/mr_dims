@@ -22,9 +22,9 @@ export default function Index({ blogs = [] }) {
     return (
         <BlueprintLayout>
             <SEO
-                title={lang === 'en' ? "Blog — Mr Dim's" : "Blog — Mr Dim's"}
-                description={lang === 'en' ? "Engineering notes and lessons from production by Franck Dimitri (Mr Dim's)." : "Notes d'ingénierie et retours de production par Franck Dimitri (Mr Dim's)."}
-                keywords="Blog, Laravel, React, Architecture, Franck Dimitri, Mr Dim's"
+                title="Blog de Mr Dim's — Développement web, Laravel et React"
+                description="Articles de Mr Dim's (Franck Dimitri) sur le développement web, Laravel, React, l'architecture logicielle et la tech au Cameroun."
+                breadcrumbs={[{ name: 'Blog', path: '/blog' }]}
             />
 
             <MotionConfig reducedMotion="user">

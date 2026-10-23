@@ -42,9 +42,9 @@ export default function Contact() {
     return (
         <BlueprintLayout>
             <SEO
-                title={en ? "Contact — Mr Dim's" : "Contact — Mr Dim's"}
-                description={en ? "Get in touch with Franck Dimitri (Mr Dim's). Reply within 24h." : "Contactez Franck Dimitri (Mr Dim's). Réponse sous 24h."}
-                keywords="Contact, Franck Dimitri, Mr Dim's, Développeur Full Stack"
+                title="Contacter Mr Dim's — Développeur Full Stack au Cameroun"
+                description="Un projet web ? Contactez Mr Dim's (Franck Dimitri), ingénieur logiciel Full Stack à Yaoundé, par WhatsApp, email ou formulaire. Réponse sous 24h."
+                breadcrumbs={[{ name: 'Contact', path: '/contact' }]}
             />
 
             <MotionConfig reducedMotion="user">

@@ -34,6 +34,11 @@ Route::get('/sitemap.xml', function () {
     ])->header('Content-Type', 'text/xml');
 });
 
+// Fiches pour les assistants IA (llmstxt.org), générées depuis la base
+Route::get('/llms.txt', [\App\Http\Controllers\LlmsController::class, 'index'])->name('llms');
+Route::get('/llms-full.txt', [\App\Http\Controllers\LlmsController::class, 'full'])->name('llms.full');
+Route::redirect('/llm.txt', '/llms.txt', 301);
+
 // CV Tracking Endpoint
 Route::post('/api/cv/track', [CvAnalyticsController::class, 'track'])->name('cv.track');
 

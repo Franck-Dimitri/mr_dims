@@ -11,6 +11,8 @@ echo "⚡ [3/6] Installation des dépendances PHP et JavaScript..."
 composer install --no-dev --optimize-autoloader
 npm ci || npm install
 npm run build
+# Recharge le serveur SSR avec le nouveau bundle (supervisor le relance automatiquement)
+php artisan inertia:stop-ssr || true
 
 echo "🗄️ [4/6] Exécution sécurisée des migrations..."
 php artisan migrate --force

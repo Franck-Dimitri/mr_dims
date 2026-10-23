@@ -72,10 +72,18 @@ export default function Show({ project, otherProjects = [] }) {
     return (
         <BlueprintLayout>
             <SEO
-                title={`${project.title} — Mr Dim's`}
-                description={project.excerpt || `${project.title} — Franck Dimitri (Mr Dim's).`}
-                keywords={`${project.title}, ${stack.join(', ')}, Franck Dimitri, Mr Dim's`}
+                type="project"
+                title={project.title}
+                description={project.excerpt || `${project.title}, un projet de Mr Dim's (Franck Dimitri).`}
                 image={cover}
+                project={{
+                    name: project.title,
+                    keywords: stack,
+                    liveUrl: project.live_url,
+                    codeRepository: project.repository_url,
+                    dateCreated: project.created_at,
+                }}
+                breadcrumbs={[{ name: 'Projets', path: '/projects' }, { name: project.title, path: `/projects/${project.slug}` }]}
             />
 
             <MotionConfig reducedMotion="user">

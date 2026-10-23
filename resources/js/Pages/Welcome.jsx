@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useForm } from '@inertiajs/react';
 import {
     AnimatePresence,
@@ -756,43 +756,43 @@ function Contact({ lang }) {
 /* PAGE                                                                */
 /* ------------------------------------------------------------------ */
 
-// Intro : jouée à l'arrivée sur le site, jamais lors d'une navigation interne,
-// et pas plus d'une fois toutes les 30 minutes (rechargements compris)
-const INTRO_KEY = 'mrdims_intro_at';
-const INTRO_COOLDOWN = 30 * 60 * 1000;
+// Intro : décidée avant l'affichage par un script inline (resources/views/app.blade.php)
+// qui pose la classe "intro-pending" sur <html> : jamais pour les robots, pas lors d'une
+// navigation interne, et pas plus d'une fois toutes les 30 minutes.
+const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 let introCheckedThisLoad = false;
-
-function shouldPlayIntro() {
-    if (introCheckedThisLoad) return false;
-    introCheckedThisLoad = true;
-    try {
-        const last = Number(localStorage.getItem(INTRO_KEY));
-        if (last && Date.now() - last < INTRO_COOLDOWN) return false;
-        localStorage.setItem(INTRO_KEY, String(Date.now()));
-    } catch (e) {}
-    return true;
-}
 
 export default function Welcome({ projects = [], blogs = [] }) {
     const { lang } = useLanguage() || { lang: 'fr' };
-    const [showIntro, setShowIntro] = useState(shouldPlayIntro);
+    const [showIntro, setShowIntro] = useState(false);
+    const [heroKey, setHeroKey] = useState(0);
+
+    useIsoLayoutEffect(() => {
+        if (introCheckedThisLoad) return;
+        introCheckedThisLoad = true;
+        if (document.documentElement.classList.contains('intro-pending')) setShowIntro(true);
+    }, []);
+
+    const finishIntro = () => {
+        document.documentElement.classList.remove('intro-pending');
+        setShowIntro(false);
+        // Rejoue l'entrée du hero maintenant qu'il est visible
+        setHeroKey(k => k + 1);
+    };
 
     return (
         <BlueprintLayout>
             <AnimatePresence>
-                {showIntro && <IntroLoader key="intro" onFinish={() => setShowIntro(false)} />}
+                {showIntro && <IntroLoader key="intro" onFinish={finishIntro} />}
             </AnimatePresence>
 
             <SEO
-                title={lang === 'en' ? "Franck Dimitri — Full Stack Software Architect" : "Franck Dimitri — Architecte Logiciel & Développeur Full-Stack"}
-                description={lang === 'en' ? "Portfolio of Franck Dimitri (Mr Dim's) — Full Stack Software Architect specializing in Laravel, React, TypeScript and robust web systems." : "Portfolio de Franck Dimitri (Mr Dim's) — Architecte Logiciel & Développeur Full-Stack spécialisé en Laravel, React, TypeScript et architectures web robustes."}
-                keywords="Franck Dimitri, Mr Dim's, Architecte Logiciel, Développeur Full Stack, Laravel, React, TypeScript, Yaoundé, Cameroun"
+                title="Mr Dim's — Franck Dimitri, Ingénieur Logiciel Full Stack à Yaoundé"
+                description="Mr Dim's (Mbouom Franck Dimitri) est un ingénieur logiciel Full Stack basé à Yaoundé, Cameroun : applications web Laravel et React, APIs, paiements Mobile Money et déploiement."
             />
 
             <MotionConfig reducedMotion="user">
-                {showIntro
-                    ? <div className="min-h-[calc(100svh-4rem)] sm:min-h-[calc(100svh-5rem)]" />
-                    : <Hero lang={lang} />}
+                <Hero key={heroKey} lang={lang} />
 
                 <section id="manifeste" className="dark relative bg-[#030405] py-28 sm:py-40">
                     <div className="max-w-5xl mx-auto px-5 sm:px-8">

@@ -59,7 +59,7 @@ export default function About() {
     const en = lang === 'en';
 
     const facts = [
-        { label: en ? 'Experience' : 'Expérience', value: <CountUp to={5} suffix="+" />, unit: en ? 'years' : 'ans' },
+        { label: en ? 'Experience' : 'Expérience', value: <CountUp to={3} suffix="+" />, unit: en ? 'years' : 'ans' },
         { label: en ? 'Role' : 'Rôle', value: <span translate="no" className="notranslate">Full Stack</span> },
         { label: 'Base', value: 'Yaoundé', unit: '/ Remote' },
         { label: en ? 'Status' : 'Statut', value: en ? 'Available' : 'Disponible', accent: true },
@@ -75,9 +75,11 @@ export default function About() {
     return (
         <BlueprintLayout>
             <SEO
-                title={en ? "About — Mr Dim's" : "À propos — Mr Dim's"}
-                description={en ? "Franck Dimitri (Mr Dim's), Full Stack Engineer based in Yaoundé, Cameroon." : "Franck Dimitri (Mr Dim's), ingénieur Full Stack basé à Yaoundé, Cameroun."}
-                keywords="À propos, Franck Dimitri, Mr Dim's, Full Stack, Laravel, React, Cameroun"
+                type="profile"
+                title="À propos de Mr Dim's (Franck Dimitri)"
+                description="Qui est Mr Dim's ? Mbouom Franck Dimitri, ingénieur logiciel Full Stack à Yaoundé (Cameroun) depuis plus de 3 ans : Laravel, React, TypeScript, Docker et Linux."
+                image="/profile.jpg"
+                breadcrumbs={[{ name: 'À propos', path: '/about' }]}
             />
 
             <MotionConfig reducedMotion="user">

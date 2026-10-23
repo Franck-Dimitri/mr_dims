@@ -31,9 +31,9 @@ export default function Index({ projects = [] }) {
     return (
         <BlueprintLayout>
             <SEO
-                title={lang === 'en' ? "Projects — Mr Dim's" : "Projets — Mr Dim's"}
-                description={lang === 'en' ? "Web applications, Laravel systems and React interfaces built by Franck Dimitri (Mr Dim's)." : "Applications web, systèmes Laravel et interfaces React conçus par Franck Dimitri (Mr Dim's)."}
-                keywords="Projets, Réalisations, Laravel, React, Franck Dimitri, Mr Dim's"
+                title="Projets de Mr Dim's — Applications Laravel & React"
+                description="Les réalisations de Mr Dim's (Franck Dimitri) : plateformes SaaS, e-commerce avec Mobile Money, outils DevOps et applications web Laravel et React en production."
+                breadcrumbs={[{ name: 'Projets', path: '/projects' }]}
             />
 
             <MotionConfig reducedMotion="user">
