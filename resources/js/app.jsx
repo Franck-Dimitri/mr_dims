@@ -4,6 +4,10 @@ import { createInertiaApp } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createRoot } from 'react-dom/client';
 import { LanguageProvider } from './Context/LanguageContext';
+import { loadGoogleTranslate, patchDomForTranslate } from './lib/translate';
+
+patchDomForTranslate();
+loadGoogleTranslate();
 
 const appName = import.meta.env.VITE_APP_NAME || 'MR DIM\'S Portfolio';
 

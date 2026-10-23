@@ -1,16 +1,28 @@
 import React, { useState, useEffect } from 'react';
 import { Link, usePage } from '@inertiajs/react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useMotionValueEvent, useScroll } from 'framer-motion';
 import ConstructionBackground from '@/Components/ConstructionBackground';
 import CursorFollower from '@/Components/ui/cursor-follower';
 import { useLanguage } from '@/Context/LanguageContext';
 import FloatingWhatsApp from '@/Components/FloatingWhatsApp';
+import LanguageSwitcher from '@/Components/LanguageSwitcher';
 
 export default function BlueprintLayout({ children }) {
     const { url } = usePage();
     const [theme, setTheme] = useState('system');
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [showCookieBanner, setShowCookieBanner] = useState(false);
+    const [hoveredLink, setHoveredLink] = useState(null);
+    const [navHidden, setNavHidden] = useState(false);
+    const [navScrolled, setNavScrolled] = useState(false);
+    const { scrollY } = useScroll();
+
+    // Cache le header quand on descend, le réaffiche quand on remonte
+    useMotionValueEvent(scrollY, 'change', (y) => {
+        const prev = scrollY.getPrevious() ?? 0;
+        setNavHidden(y > prev && y > 160);
+        setNavScrolled(y > 20);
+    });
     const { lang, changeLanguage, t } = useLanguage() || { lang: 'fr', changeLanguage: () => {}, t: (k) => k };
 
     useEffect(() => {
@@ -67,147 +79,147 @@ export default function BlueprintLayout({ children }) {
             <ConstructionBackground />
             <CursorFollower />
             
-            {/* Architectural Header Navbar - Strictly Square (rounded-none) */}
-            <header className="sticky top-0 w-full z-50 border-b border-neutral-200/80 dark:border-neutral-800/80 bg-white/80 dark:bg-[#070A10]/80 backdrop-blur-md font-sans">
-                <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="flex justify-between items-center h-16 sm:h-20">
-                        
-                        {/* Architectural Logo with Blueprint Accent */}
-                        <div className="flex items-center">
-                            <Link href="/" className="flex items-center gap-2.5 group font-sans">
-                                <span className="w-2.5 h-2.5 bg-cyan-500 rounded-none shadow-[0_0_10px_rgba(6,182,212,0.6)]"></span>
-                                <span className="font-bold text-base sm:text-lg tracking-wider text-neutral-900 dark:text-white uppercase">
-                                    Mr Dim's
-                                </span>
-                            </Link>
-                        </div>
+            {/* Header : pilule flottante, se cache au scroll vers le bas */}
+            <motion.header
+                className="fixed top-3 sm:top-4 inset-x-0 z-50 flex justify-center px-3 pointer-events-none font-sans"
+                initial={{ y: -80, opacity: 0 }}
+                animate={{ y: navHidden ? -110 : 0, opacity: 1 }}
+                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            >
+                <div className="pointer-events-auto relative w-full max-w-3xl">
+                    <nav className={`flex items-center justify-between gap-2 pl-4 sm:pl-5 pr-1.5 py-1.5 rounded-full border transition-[background-color,box-shadow,border-color] duration-500 backdrop-blur-xl ${
+                        navScrolled || isMobileMenuOpen
+                            ? 'bg-white/80 dark:bg-[#0A0D13]/80 border-neutral-200/80 dark:border-white/10 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.25)]'
+                            : 'bg-white/50 dark:bg-white/[0.04] border-neutral-200/50 dark:border-white/[0.06]'
+                    }`}>
+                        <Link href="/" className="group flex items-center gap-2 shrink-0" onClick={() => setIsMobileMenuOpen(false)}>
+                            <motion.span
+                                className="w-2.5 h-2.5 bg-cyan-500 shadow-[0_0_12px_rgba(6,182,212,0.7)]"
+                                whileHover={{ rotate: 90 }}
+                                transition={{ type: 'spring', stiffness: 300, damping: 12 }}
+                            />
+                            <span className="notranslate font-black text-sm tracking-wider text-neutral-900 dark:text-white uppercase" translate="no">Mr Dim's</span>
+                        </Link>
 
-                        {/* Architectural Desktop Navigation */}
-                        <nav className="hidden lg:flex items-center space-x-8 font-sans">
-                            {navLinks.map((link) => (
-                                !link.isButton && (
-                                    <Link 
-                                        key={link.name} 
-                                        href={link.href} 
-                                        className={`text-xs font-semibold tracking-wider transition-colors relative py-2 uppercase ${
-                                            isActive(link.href) 
-                                                ? 'text-cyan-500 dark:text-cyan-400 font-bold' 
-                                                : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
+                        <div className="hidden md:flex items-center" onMouseLeave={() => setHoveredLink(null)}>
+                            {navLinks.filter(l => !l.isButton).map((link) => {
+                                const highlighted = hoveredLink ? hoveredLink === link.href : isActive(link.href);
+                                return (
+                                    <Link
+                                        key={link.href}
+                                        href={link.href}
+                                        onMouseEnter={() => setHoveredLink(link.href)}
+                                        className={`relative px-4 py-2 text-xs font-semibold uppercase tracking-wider transition-colors duration-300 ${
+                                            isActive(link.href) || hoveredLink === link.href
+                                                ? 'text-neutral-900 dark:text-white'
+                                                : 'text-neutral-500 dark:text-neutral-400'
                                         }`}
                                     >
-                                        {link.name}
+                                        {highlighted && (
+                                            <motion.span
+                                                layoutId="nav-indicator"
+                                                className="absolute inset-0 rounded-full bg-neutral-900/[0.06] dark:bg-white/10"
+                                                transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                                            />
+                                        )}
+                                        <span className="relative">{link.name}</span>
                                         {isActive(link.href) && (
-                                            <span className="absolute bottom-0 left-0 w-full h-[2px] bg-cyan-500 rounded-none" />
+                                            <span className="absolute left-1/2 -bottom-0.5 w-1 h-1 -translate-x-1/2 bg-cyan-500" />
                                         )}
                                     </Link>
-                                )
-                            ))}
-                        </nav>
+                                );
+                            })}
+                        </div>
 
-                        {/* Right Toolbar: Contact Button, Language & Theme Switchers */}
-                        <div className="flex items-center gap-3 font-sans text-xs">
-                            
-                            {/* Sharp Square Contact CTA */}
-                            <Link 
-                                href="/contact" 
-                                className="hidden sm:inline-flex items-center px-4 py-2 border border-neutral-300 dark:border-neutral-700 text-neutral-800 dark:text-neutral-200 hover:border-cyan-500 dark:hover:border-cyan-400 hover:text-cyan-500 font-semibold text-xs rounded-none transition-all uppercase tracking-wider"
+                        <div className="flex items-center gap-1">
+                            <LanguageSwitcher />
+
+                            <button
+                                onClick={() => applyTheme(theme === 'dark' ? 'light' : 'dark')}
+                                className="w-9 h-9 flex items-center justify-center rounded-full text-neutral-500 hover:text-cyan-500 hover:bg-neutral-900/[0.06] dark:hover:bg-white/10 transition-colors"
+                                title={lang === 'en' ? 'Toggle theme' : 'Changer le thème'}
                             >
-                                Contact
+                                <motion.svg
+                                    key={theme}
+                                    className="w-4 h-4"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                    initial={{ rotate: -90, opacity: 0 }}
+                                    animate={{ rotate: 0, opacity: 1 }}
+                                    transition={{ duration: 0.3 }}
+                                >
+                                    {theme === 'dark' ? (
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                                    ) : (
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                                    )}
+                                </motion.svg>
+                            </button>
+
+                            <Link
+                                href="/contact"
+                                className="group hidden md:inline-flex items-center gap-1.5 ml-1 pl-4 pr-3 py-2 rounded-full bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-bold uppercase tracking-wider overflow-hidden relative"
+                            >
+                                <span className="absolute inset-0 bg-cyan-500 translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]" />
+                                <span className="relative">Contact</span>
+                                <svg className="relative w-3.5 h-3.5 group-hover:rotate-45 transition-transform duration-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M7 17L17 7M17 7H8M17 7v9" />
+                                </svg>
                             </Link>
 
-                            {/* Language Switcher - Square */}
-                            <div className="hidden sm:flex items-center border border-neutral-200 dark:border-neutral-800 rounded-none px-1 py-1 text-[11px] font-bold font-sans">
-                                <button 
-                                    onClick={() => changeLanguage('fr')} 
-                                    className={`px-2 py-0.5 rounded-none transition-colors ${lang === 'fr' ? 'bg-cyan-600 text-white dark:text-gray-900' : 'text-neutral-500 hover:text-neutral-900 dark:hover:text-white'}`}
-                                >
-                                    FR
-                                </button>
-                                <button 
-                                    onClick={() => changeLanguage('en')} 
-                                    className={`px-2 py-0.5 rounded-none transition-colors ${lang === 'en' ? 'bg-cyan-600 text-white dark:text-gray-900' : 'text-neutral-500 hover:text-neutral-900 dark:hover:text-white'}`}
-                                >
-                                    EN
-                                </button>
-                            </div>
-
-                            {/* Theme Switcher Button - Square */}
-                            <button 
-                                onClick={() => applyTheme(theme === 'dark' ? 'light' : 'dark')}
-                                className="flex items-center justify-center w-8 h-8 rounded-none border border-neutral-200 dark:border-neutral-800 text-neutral-500 hover:text-cyan-500 transition-colors bg-white/50 dark:bg-neutral-900/50"
-                                title="Basculer le thème"
-                            >
-                                {theme === 'dark' ? (
-                                    <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-                                    </svg>
-                                ) : (
-                                    <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-                                    </svg>
-                                )}
-                            </button>
-
-                            {/* Mobile Hamburger Toggle */}
-                            <button 
+                            {/* Bouton menu mobile : deux traits qui se croisent */}
+                            <button
                                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                                className="lg:hidden p-2 text-neutral-600 dark:text-neutral-300 hover:text-cyan-500"
+                                className="md:hidden w-9 h-9 flex flex-col items-center justify-center gap-1.5 rounded-full bg-neutral-900 dark:bg-white"
                                 aria-label="Menu"
                             >
-                                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d={isMobileMenuOpen ? "M6 18L18 6M6 6l12 12" : "M4 6h16M4 12h16M4 18h16"} />
-                                </svg>
+                                <motion.span className="block w-4 h-[2px] bg-white dark:bg-neutral-900" animate={isMobileMenuOpen ? { rotate: 45, y: 4 } : { rotate: 0, y: 0 }} />
+                                <motion.span className="block w-4 h-[2px] bg-white dark:bg-neutral-900" animate={isMobileMenuOpen ? { rotate: -45, y: -4 } : { rotate: 0, y: 0 }} />
                             </button>
                         </div>
-                    </div>
-                </div>
+                    </nav>
 
-                {/* Mobile Menu Drawer */}
-                <AnimatePresence>
-                    {isMobileMenuOpen && (
-                        <motion.div 
-                            initial={{ opacity: 0, height: 0 }}
-                            animate={{ opacity: 1, height: 'auto' }}
-                            exit={{ opacity: 0, height: 0 }}
-                            className="lg:hidden bg-white/95 dark:bg-[#070A10]/95 backdrop-blur-md border-b border-neutral-200/80 dark:border-neutral-800/80 z-50 py-4 font-sans rounded-none"
-                        >
-                            <div className="flex flex-col px-4 space-y-2 max-w-6xl mx-auto">
-                                {navLinks.map((link) => (
-                                    <Link 
-                                        key={link.name}
-                                        href={link.href}
-                                        className={`px-4 py-2.5 text-xs font-semibold rounded-none transition-colors uppercase tracking-wider ${
-                                            isActive(link.href) 
-                                                ? 'text-cyan-500 bg-neutral-100 dark:bg-neutral-900 font-bold' 
-                                                : 'text-neutral-600 dark:text-neutral-300 hover:text-cyan-500'
-                                        }`}
-                                        onClick={() => setIsMobileMenuOpen(false)}
+                    {/* Menu mobile */}
+                    <AnimatePresence>
+                        {isMobileMenuOpen && (
+                            <motion.div
+                                className="md:hidden absolute top-full inset-x-0 mt-2 p-3 rounded-3xl border border-neutral-200/80 dark:border-white/10 bg-white/95 dark:bg-[#0A0D13]/95 backdrop-blur-xl shadow-2xl origin-top"
+                                initial={{ opacity: 0, scale: 0.95, y: -10 }}
+                                animate={{ opacity: 1, scale: 1, y: 0 }}
+                                exit={{ opacity: 0, scale: 0.95, y: -10 }}
+                                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                            >
+                                {navLinks.map((link, i) => (
+                                    <motion.div
+                                        key={link.href}
+                                        initial={{ opacity: 0, y: 12 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        transition={{ delay: 0.05 + i * 0.05, duration: 0.35 }}
                                     >
-                                        {link.name}
-                                    </Link>
+                                        <Link
+                                            href={link.href}
+                                            onClick={() => setIsMobileMenuOpen(false)}
+                                            className={`flex items-center justify-between px-4 py-4 rounded-2xl text-2xl font-black uppercase tracking-tight ${
+                                                isActive(link.href) ? 'text-cyan-500' : 'text-neutral-900 dark:text-white'
+                                            }`}
+                                        >
+                                            {link.name}
+                                            <span className="font-mono text-xs text-neutral-400">0{i + 1}</span>
+                                        </Link>
+                                    </motion.div>
                                 ))}
-                                
-                                <div className="pt-4 mt-2 border-t border-neutral-200 dark:border-neutral-800 flex items-center justify-between">
-                                    <div className="flex border border-neutral-200 dark:border-neutral-800 rounded-none px-1 py-0.5 text-xs font-semibold">
-                                        <button onClick={() => changeLanguage('fr')} className={`px-3 py-1 rounded-none ${lang === 'fr' ? 'bg-cyan-600 text-white dark:text-gray-900 font-bold' : 'text-neutral-500'}`}>FR</button>
-                                        <button onClick={() => changeLanguage('en')} className={`px-3 py-1 rounded-none ${lang === 'en' ? 'bg-cyan-600 text-white dark:text-gray-900 font-bold' : 'text-neutral-500'}`}>EN</button>
-                                    </div>
-                                    <Link 
-                                        href="/contact" 
-                                        onClick={() => setIsMobileMenuOpen(false)}
-                                        className="px-4 py-2 border border-neutral-300 dark:border-neutral-700 text-neutral-800 dark:text-neutral-200 font-semibold text-xs rounded-none uppercase"
-                                    >
-                                        Contact
-                                    </Link>
-                                </div>
-                            </div>
-                        </motion.div>
-                    )}
-                </AnimatePresence>
-            </header>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
+                </div>
+            </motion.header>
+
+            {/* Réserve la place du header flottant */}
+            <div className="h-16 sm:h-20 shrink-0" />
 
             {/* Main Content Area */}
-            <main className="relative z-10 flex-grow w-full overflow-hidden font-sans">
+            <main className="relative z-10 flex-grow w-full overflow-x-clip font-sans">
                 {children}
             </main>
             
@@ -233,7 +245,7 @@ export default function BlueprintLayout({ children }) {
                                     <div className="w-5 h-5 bg-neutral-900 dark:bg-white flex items-center justify-center relative rounded-none">
                                         <span className="w-2 h-2 bg-cyan-500 absolute -bottom-0.5 -right-0.5"></span>
                                     </div>
-                                    <h3 className="text-base font-bold tracking-tight text-neutral-900 dark:text-white uppercase font-sans">
+                                    <h3 translate="no" className="notranslate text-base font-bold tracking-tight text-neutral-900 dark:text-white uppercase font-sans">
                                         Mr Dim's Dev
                                     </h3>
                                 </div>
@@ -345,14 +357,14 @@ export default function BlueprintLayout({ children }) {
 
                         {/* TEXTE GÉANT EN FILIGRANE (Exactement comme BARTHEL en fond) */}
                         <div className="py-6 sm:py-8 select-none overflow-hidden text-center pointer-events-none">
-                            <span className="text-6xl sm:text-8xl md:text-9xl lg:text-[10rem] font-black tracking-tight text-neutral-900/[0.05] dark:text-white/[0.04] uppercase font-sans leading-none block">
+                            <span translate="no" className="notranslate text-6xl sm:text-8xl md:text-9xl lg:text-[10rem] font-black tracking-tight text-neutral-900/[0.05] dark:text-white/[0.04] uppercase font-sans leading-none block">
                                 MR DIM'S
                             </span>
                         </div>
 
                         {/* Ligne inférieure de Copyright & Hébergement */}
                         <div className="border-t border-neutral-200 dark:border-neutral-800 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-500 dark:text-neutral-400">
-                            <p>© {new Date().getFullYear()} Mr Dim's Dev. Tous droits réservés.</p>
+                            <p>© {new Date().getFullYear()} <span translate="no" className="notranslate">Mr Dim's Dev</span>. Tous droits réservés.</p>
                             <div className="flex items-center gap-1 hover:text-cyan-500 transition-colors">
                                 <span>Déployé sur VPS Linux</span>
                                 <span>↗</span>
