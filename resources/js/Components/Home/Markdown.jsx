@@ -27,7 +27,7 @@ function CodeBlock({ children }) {
                 className="absolute top-3 right-3 p-2 text-neutral-400 hover:text-cyan-400 bg-white/5 opacity-0 group-hover:opacity-100 transition-opacity"
                 aria-label="Copier"
             >
-                {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+                {copied ? <Check className="w-4 h-4 text-cyan-400" /> : <Copy className="w-4 h-4" />}
             </button>
             <pre className="overflow-x-auto p-6 bg-[#05070A] border border-neutral-800 text-sm leading-relaxed text-neutral-200 font-mono">
                 {children}
@@ -36,12 +36,16 @@ function CodeBlock({ children }) {
     );
 }
 
+const Heading2 = ({ children }) => (
+    <h2 id={slugify(textOf(children))} className="scroll-mt-28 mt-16 mb-5 text-2xl sm:text-3xl font-black tracking-tight text-neutral-900 dark:text-white">
+        {children}
+    </h2>
+);
+
 const components = {
-    h2: ({ children }) => (
-        <h2 id={slugify(textOf(children))} className="scroll-mt-28 mt-16 mb-5 text-2xl sm:text-3xl font-black tracking-tight text-neutral-900 dark:text-white">
-            {children}
-        </h2>
-    ),
+    // La page porte déjà le <h1> (titre) : un « # » dans le contenu devient un <h2>
+    h1: Heading2,
+    h2: Heading2,
     h3: ({ children }) => (
         <h3 id={slugify(textOf(children))} className="scroll-mt-28 mt-10 mb-3 text-xl font-bold text-neutral-900 dark:text-white">
             {children}

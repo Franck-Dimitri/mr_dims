@@ -70,7 +70,7 @@ export default function Index({ projects = [] }) {
                 </PageHeader>
 
                 <section className="pb-28">
-                    <div className="max-w-6xl mx-auto px-5 sm:px-8">
+                    <div className="bp-container">
                         {items.length > 0 ? (
                             <HoverList items={items} />
                         ) : (

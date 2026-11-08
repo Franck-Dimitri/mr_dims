@@ -181,7 +181,7 @@ export { EASE };
 export function PageHeader({ label, title, count, children }) {
     return (
         <section className="relative pt-20 sm:pt-28 pb-14 sm:pb-20">
-            <div className="max-w-6xl mx-auto px-5 sm:px-8">
+            <div className="bp-container">
                 <motion.div
                     className="flex items-center gap-3 font-mono text-xs font-bold uppercase tracking-widest text-cyan-600 dark:text-cyan-400 mb-6"
                     initial={{ opacity: 0, y: 10 }}

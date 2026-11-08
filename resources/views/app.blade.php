@@ -5,13 +5,16 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#07090D">
 
+        {{-- Vérification Bing Webmaster Tools (ne pas retirer) --}}
+        <meta name="msvalidate.01" content="470C9FCC3D5965D514D2DA646F86BB51" />
+
         {{-- Titre, description, Open Graph et JSON-LD propres à chaque page (rendus côté serveur par SSR) --}}
         @inertiaHead
 
         {{-- Secours si le serveur SSR est indisponible : la page reste décrite pour les robots --}}
         @if (empty($__inertiaSsrResponse))
             <title>Mr Dim's — Franck Dimitri, Ingénieur Logiciel Full Stack à Yaoundé</title>
-            <meta name="description" content="Mr Dim's (Mbouom Franck Dimitri) est un ingénieur logiciel Full Stack basé à Yaoundé, Cameroun : applications web Laravel et React, APIs, paiements Mobile Money et déploiement.">
+            <meta name="description" content="Mr Dim's (Mbouom Franck Dimitri), ingénieur logiciel Full Stack à Yaoundé, Cameroun : applications web Laravel et React, APIs et paiements Mobile Money.">
             <link rel="canonical" href="{{ url()->current() }}">
             <meta property="og:type" content="website">
             <meta property="og:site_name" content="Mr Dim's">

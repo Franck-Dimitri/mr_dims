@@ -49,7 +49,7 @@ export default function Contact() {
 
             <MotionConfig reducedMotion="user">
                 <section className="relative pt-20 sm:pt-28 pb-28">
-                    <div className="max-w-6xl mx-auto px-5 sm:px-8 grid lg:grid-cols-12 gap-16">
+                    <div className="bp-container grid lg:grid-cols-12 gap-16">
                         <div className="lg:col-span-6">
                             <motion.div
                                 className="flex items-center gap-3 font-mono text-xs font-bold uppercase tracking-widest text-cyan-600 dark:text-cyan-400 mb-6"
@@ -58,8 +58,8 @@ export default function Contact() {
                                 transition={{ duration: 0.6, ease: EASE }}
                             >
                                 <span className="relative flex w-2 h-2">
-                                    <span className="absolute inline-flex w-full h-full bg-emerald-500 opacity-75 animate-ping" />
-                                    <span className="relative inline-flex w-2 h-2 bg-emerald-500" />
+                                    <span className="absolute inline-flex w-full h-full bg-cyan-500 opacity-75 animate-ping" />
+                                    <span className="relative inline-flex w-2 h-2 bg-cyan-500" />
                                 </span>
                                 {en ? 'Reply within 24h' : 'Réponse sous 24h'}
                             </motion.div>
@@ -117,7 +117,7 @@ export default function Contact() {
                                             initial={{ opacity: 0, height: 0 }}
                                             animate={{ opacity: 1, height: 'auto' }}
                                             exit={{ opacity: 0, height: 0 }}
-                                            className="p-4 bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs font-mono font-bold uppercase tracking-wider"
+                                            className="p-4 bg-cyan-500/10 border border-cyan-500/30 text-blueprint-bluePrimary dark:text-blueprint-cyan text-xs font-mono font-bold uppercase tracking-wider"
                                         >
                                             {en ? 'Message sent ✓' : 'Message envoyé ✓'}
                                         </motion.div>

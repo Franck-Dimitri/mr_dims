@@ -89,7 +89,7 @@ export default function Show({ project, otherProjects = [] }) {
             <MotionConfig reducedMotion="user">
                 {/* En-tête */}
                 <section className="pt-14 sm:pt-20 pb-12">
-                    <div className="max-w-6xl mx-auto px-5 sm:px-8">
+                    <div className="bp-container">
                         <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6, ease: EASE }}>
                             <Link href="/projects" className="group inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-widest text-neutral-500 hover:text-cyan-500 transition-colors">
                                 <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
@@ -112,7 +112,7 @@ export default function Show({ project, otherProjects = [] }) {
                                     <Magnetic>
                                         <a href={project.live_url} target="_blank" rel="noreferrer" className="group relative inline-flex items-center gap-3 px-6 py-3.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-mono font-bold text-xs uppercase tracking-wider overflow-hidden">
                                             <span className="absolute inset-0 bg-cyan-500 translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]" />
-                                            <span className="relative w-1.5 h-1.5 bg-emerald-400 animate-pulse" />
+                                            <span className="relative w-1.5 h-1.5 bg-cyan-400 animate-pulse" />
                                             <span className="relative">{en ? 'Live site' : 'Voir le site'}</span>
                                             <ArrowUpRight className="relative w-4 h-4 group-hover:rotate-45 transition-transform duration-500" />
                                         </a>
@@ -133,7 +133,7 @@ export default function Show({ project, otherProjects = [] }) {
 
                 {/* Couverture */}
                 {cover && (
-                    <section className="max-w-6xl mx-auto px-5 sm:px-8">
+                    <section className="bp-container">
                         <button onClick={() => setLightbox(cover)} className="block w-full cursor-zoom-in">
                             <Cover src={cover} alt={project.title} />
                         </button>
@@ -141,8 +141,8 @@ export default function Show({ project, otherProjects = [] }) {
                 )}
 
                 {/* Contenu + fiche */}
-                <section className="py-24">
-                    <div className="max-w-6xl mx-auto px-5 sm:px-8 grid lg:grid-cols-12 gap-14">
+                <section className="bp-section">
+                    <div className="bp-container grid lg:grid-cols-12 gap-14">
                         <aside className="lg:col-span-4 lg:order-2">
                             <div className="lg:sticky lg:top-28 space-y-8">
                                 <div className="border-t border-neutral-300 dark:border-neutral-800">
@@ -150,7 +150,7 @@ export default function Show({ project, otherProjects = [] }) {
                                         <Reveal key={f.label} delay={i * 0.06} y={14}>
                                             <div className="flex items-baseline justify-between gap-4 py-4 border-b border-neutral-300 dark:border-neutral-800">
                                                 <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-neutral-400">{f.label}</span>
-                                                <span className={`text-right font-bold ${f.accent ? (done ? 'text-emerald-500' : 'text-cyan-500') : 'text-neutral-900 dark:text-white'}`}>{f.value}</span>
+                                                <span className={`text-right font-bold ${f.accent ? (done ? 'text-blueprint-bluePrimary' : 'text-cyan-500') : 'text-neutral-900 dark:text-white'}`}>{f.value}</span>
                                             </div>
                                         </Reveal>
                                     ))}
@@ -178,8 +178,8 @@ export default function Show({ project, otherProjects = [] }) {
 
                 {/* Fonctionnalités clés */}
                 {features.length > 0 && (
-                    <section className="dark relative bg-[#030405] py-24">
-                        <div className="max-w-6xl mx-auto px-5 sm:px-8">
+                    <section className="dark relative bg-[#030405] bp-section">
+                        <div className="bp-container">
                             <h2 className="text-4xl sm:text-6xl font-black uppercase tracking-tighter text-white">
                                 <SplitReveal text={en ? 'Key features' : 'Points clés'} inView />
                             </h2>
@@ -201,8 +201,8 @@ export default function Show({ project, otherProjects = [] }) {
 
                 {/* Galerie */}
                 {gallery.length > 0 && (
-                    <section className="py-24">
-                        <div className="max-w-6xl mx-auto px-5 sm:px-8 grid sm:grid-cols-2 gap-5">
+                    <section className="bp-section">
+                        <div className="bp-container grid sm:grid-cols-2 gap-5">
                             {gallery.map((img, i) => (
                                 <Reveal key={img} delay={(i % 2) * 0.1} className={i % 3 === 0 ? 'sm:col-span-2' : ''}>
                                     <button onClick={() => setLightbox(img)} className="group block w-full aspect-[16/10] overflow-hidden bg-neutral-200 dark:bg-neutral-900 cursor-zoom-in">
@@ -217,7 +217,7 @@ export default function Show({ project, otherProjects = [] }) {
                 {/* Autres projets */}
                 {others.length > 0 && (
                     <section className="pb-28 pt-8">
-                        <div className="max-w-6xl mx-auto px-5 sm:px-8">
+                        <div className="bp-container">
                             <p className="mb-8 font-mono text-xs font-bold uppercase tracking-widest text-cyan-600 dark:text-cyan-400">
                                 {en ? 'More work' : 'Autres projets'}
                             </p>

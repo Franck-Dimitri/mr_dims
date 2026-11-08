@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 
 // Portrait en particules carrées (trame) : les points s'assemblent depuis le vide,
 // fuient le curseur en devenant cyan, puis reviennent en place avec un ressort.
-export default function ParticlePortrait({ src = '/profile.jpg', gap = 5, className = '' }) {
+export default function ParticlePortrait({ src = '/profile-2026.jpg', gap = 5, className = '' }) {
     const canvasRef = useRef(null);
 
     useEffect(() => {

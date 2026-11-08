@@ -62,6 +62,7 @@ export default function BlueprintLayout({ children }) {
 
     const navLinks = [
         { name: t('nav_projects') || 'Projets', href: '/projects' },
+        { name: t('nav_services') || 'Services', href: '/services' },
         { name: t('nav_about') || 'À propos', href: '/about' },
         { name: t('nav_blog') || 'Blog', href: '/blog' },
         { name: t('nav_contact') || 'Contact', href: '/contact', isButton: true },
@@ -225,7 +226,7 @@ export default function BlueprintLayout({ children }) {
             
             {/* Footer Exactement comme Barthel (Nwabo Franck) - Style Architectural Encadré avec 4 Coins + */}
             <footer className="relative bg-white dark:bg-[#070A11] text-neutral-900 dark:text-neutral-100 font-sans z-10 py-12 sm:py-16 overflow-hidden">
-                <div className="max-w-6xl mx-auto px-4 sm:px-6">
+                <div className="bp-container">
                     
                     {/* CADRE ARCHITECTURAL AVEC 4 COINS + (Exactement comme la capture de Barthel) */}
                     <div className="relative border border-neutral-200 dark:border-neutral-800 p-8 sm:p-12 md:p-14 bg-white dark:bg-[#070A11]">
@@ -313,9 +314,9 @@ export default function BlueprintLayout({ children }) {
                                         </Link>
                                     </li>
                                     <li>
-                                        <a href="/#stack" className="text-neutral-500 dark:text-neutral-400 hover:text-cyan-500 transition-colors">
-                                            Stack
-                                        </a>
+                                        <Link href="/services" className="text-neutral-500 dark:text-neutral-400 hover:text-cyan-500 transition-colors">
+                                            Services
+                                        </Link>
                                     </li>
                                     <li>
                                         <Link href="/projects" className="text-neutral-500 dark:text-neutral-400 hover:text-cyan-500 transition-colors">
@@ -324,7 +325,7 @@ export default function BlueprintLayout({ children }) {
                                     </li>
                                     <li>
                                         <Link href="/blog" className="text-neutral-500 dark:text-neutral-400 hover:text-cyan-500 transition-colors">
-                                            Processus
+                                            Blog
                                         </Link>
                                     </li>
                                     <li>
@@ -365,10 +366,22 @@ export default function BlueprintLayout({ children }) {
                         {/* Ligne inférieure de Copyright & Hébergement */}
                         <div className="border-t border-neutral-200 dark:border-neutral-800 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-500 dark:text-neutral-400">
                             <p>© {new Date().getFullYear()} <span translate="no" className="notranslate">Mr Dim's Dev</span>. Tous droits réservés.</p>
-                            <div className="flex items-center gap-1 hover:text-cyan-500 transition-colors">
-                                <span>Déployé sur VPS Linux</span>
-                                <span>↗</span>
-                            </div>
+                            <a
+                                href="https://kennhosting.com"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                title="Hébergé et sécurisé par Kenn Hosting"
+                                className="opacity-90 hover:opacity-100 transition-opacity"
+                            >
+                                <img
+                                    src="/images/kenn-hosting.webp"
+                                    alt="Hosted and secured by Kenn Hosting"
+                                    width="160"
+                                    height="40"
+                                    loading="lazy"
+                                    className="h-10 w-auto"
+                                />
+                            </a>
                         </div>
 
                     </div>

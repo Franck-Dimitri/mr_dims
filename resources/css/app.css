@@ -8,6 +8,36 @@
     html, body, button, input, select, textarea {
         font-family: 'Nunito', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
     }
+
+    /* Lecture fluide : titres équilibrés sur leurs lignes, pas de mot isolé en fin de paragraphe */
+    h1, h2, h3, h4 {
+        text-wrap: balance;
+    }
+
+    p, li, blockquote {
+        text-wrap: pretty;
+        @apply leading-relaxed;
+    }
+}
+
+@layer components {
+    /*
+     * Gabarit Blueprint : une seule largeur de contenu et les mêmes marges extérieures partout.
+     * 24 px sur mobile, 40 px sur tablette, 64 px sur ordinateur, de part et d'autre.
+     */
+    .bp-container {
+        @apply mx-auto w-full max-w-6xl px-6 sm:px-10 lg:px-16;
+    }
+
+    /* Rythme vertical entre deux sections : 80 px, 112 px puis 128 px selon l'écran */
+    .bp-section {
+        @apply py-20 sm:py-28 lg:py-32;
+    }
+
+    /* En-tête de section : sur-titre, titre et introduction, avec un écart fixe avant le contenu */
+    .bp-section-head {
+        @apply mb-12 sm:mb-16;
+    }
 }
 
 @keyframes marquee {

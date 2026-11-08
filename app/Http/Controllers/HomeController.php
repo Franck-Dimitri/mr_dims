@@ -13,9 +13,11 @@ class HomeController extends Controller
 {
     public function index()
     {
-        $projects = Project::with('images')->where('is_featured', true)
-            ->orderBy('created_at', 'desc')
-            ->take(3)
+        // Pile de l'accueil : tous les projets, les « mis en avant » d'abord, 6 au maximum
+        $projects = Project::with('images')
+            ->orderByDesc('is_featured')
+            ->orderByDesc('created_at')
+            ->take(6)
             ->get()
             ->map(function ($project) {
                 $images = [];

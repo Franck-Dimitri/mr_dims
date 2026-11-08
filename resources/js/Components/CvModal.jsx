@@ -156,7 +156,7 @@ export default function CvModal({ show, onClose }) {
                     </div>
 
                     {copied && (
-                        <div className="text-emerald-400 text-xs font-bold font-mono animate-pulse flex items-center gap-1">
+                        <div className="text-cyan-400 text-xs font-bold font-mono animate-pulse flex items-center gap-1">
                             ✓ LIEN COPIÉ !
                         </div>
                     )}

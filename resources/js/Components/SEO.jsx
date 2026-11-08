@@ -15,7 +15,7 @@ export const PERSON = {
     familyName: 'Mbouom',
     alternateName: ["Mr Dim's", "Mr Dim's Dev", 'Franck Dimitri', 'mrdimsdev'],
     url: SITE_URL,
-    image: `${SITE_URL}/profile.jpg`,
+    image: `${SITE_URL}/profile-2026.jpg`,
     email: 'mailto:contact@mrdims.dev',
     jobTitle: 'Ingénieur Logiciel Full Stack',
     description: "Ingénieur logiciel Full Stack (Laravel, React) basé à Yaoundé, Cameroun, connu sous le nom de Mr Dim's.",

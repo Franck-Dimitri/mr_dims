@@ -31,7 +31,7 @@ export default function Index({ blogs = [] }) {
                 <PageHeader label={lang === 'en' ? 'Writing' : 'Écrits'} title="Blog" count={blogs.length} />
 
                 <section className="pb-28">
-                    <div className="max-w-6xl mx-auto px-5 sm:px-8">
+                    <div className="bp-container">
                         {items.length > 0 ? (
                             <HoverList items={items} compact />
                         ) : (

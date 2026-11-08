@@ -58,7 +58,7 @@ function Corners({ className = 'text-cyan-500' }) {
 
 function SectionLabel({ index, children }) {
     return (
-        <div className="flex items-center gap-3 font-mono text-xs font-bold uppercase tracking-widest text-cyan-600 dark:text-cyan-400 mb-4">
+        <div className="flex items-center gap-3 font-mono text-xs font-bold uppercase tracking-widest text-cyan-600 dark:text-cyan-400 mb-5 sm:mb-6">
             <span>[{index}]</span>
             <motion.span
                 className="h-px w-12 bg-cyan-500 origin-left"
@@ -257,18 +257,18 @@ function Hero({ lang }) {
         >
             {!reduce && <motion.div className="absolute inset-0 pointer-events-none" style={{ background: spotlight }} />}
 
-            <div className="max-w-6xl w-full mx-auto px-5 sm:px-8 py-16 relative z-10">
+            <div className="bp-container py-16 relative z-10">
                 <div className="grid lg:grid-cols-12 gap-16 lg:gap-8 items-center">
                     <motion.div style={{ y: textY, opacity }} className="lg:col-span-7">
                         <motion.div
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.6, ease: EASE }}
-                            className="inline-flex items-center gap-2 px-3 py-1.5 mb-6 border border-emerald-500/30 bg-emerald-500/10 font-mono text-[11px] font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400"
+                            className="inline-flex items-center gap-2 px-3 py-1.5 mb-6 border border-cyan-500/30 bg-cyan-500/10 font-mono text-[11px] font-bold uppercase tracking-widest text-blueprint-bluePrimary dark:text-blueprint-cyan"
                         >
                             <span className="relative flex w-2 h-2">
-                                <span className="absolute inline-flex w-full h-full bg-emerald-500 opacity-75 animate-ping" />
-                                <span className="relative inline-flex w-2 h-2 bg-emerald-500" />
+                                <span className="absolute inline-flex w-full h-full bg-cyan-500 opacity-75 animate-ping" />
+                                <span className="relative inline-flex w-2 h-2 bg-cyan-500" />
                             </span>
                             {lang === 'en' ? 'Available for projects' : 'Disponible pour missions'}
                         </motion.div>
@@ -377,10 +377,16 @@ function Expertise({ lang }) {
     ];
 
     return (
-        <section className="py-24 border-b border-neutral-200/80 dark:border-neutral-800/80">
-            <div className="max-w-6xl mx-auto px-5 sm:px-8">
-                <SectionLabel index="01">{lang === 'en' ? 'What I do' : 'Ce que je fais'}</SectionLabel>
-                <div className="grid md:grid-cols-3 gap-6 mt-10">
+        <section className="bp-section border-b border-neutral-200/80 dark:border-neutral-800/80">
+            <div className="bp-container">
+                <div className="flex items-end justify-between gap-6">
+                    <SectionLabel index="01">{lang === 'en' ? 'What I do' : 'Ce que je fais'}</SectionLabel>
+                    <Link href="/services" className="group inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400 mb-5 sm:mb-6">
+                        Services
+                        <ArrowUpRight className="w-4 h-4 group-hover:rotate-45 transition-transform duration-300" />
+                    </Link>
+                </div>
+                <div className="grid md:grid-cols-3 gap-6 lg:gap-8 mt-6 sm:mt-10">
                     {pillars.map((p, i) => (
                         <Reveal key={p.tag} delay={i * 0.12}>
                             <SpotlightCard className="h-full p-8 bg-white dark:bg-[#0A0E17] border border-neutral-200 dark:border-neutral-800 hover:border-cyan-500/50 transition-colors duration-500">
@@ -420,15 +426,18 @@ const STACK_OFFSET = 34;
 function StackCard({ project, i, total, progress, lang }) {
     const reduce = useReducedMotion();
     const steps = Math.max(total - 1, 1);
+    // Décalage et réduction par carte, ajustés pour que la pile reste lisible jusqu'à 6 projets
+    const offset = Math.min(STACK_OFFSET, 120 / steps);
+    const shrink = Math.min(0.06, 0.25 / steps);
     const vh = typeof window !== 'undefined' ? window.innerHeight : 900;
 
     // arrive : 0 → 1 quand la carte monte ; depth : nombre de cartes posées par-dessus
     const arrive = useTransform(progress, p => (i === 0 ? 1 : clamp(p * steps - (i - 1), 0, 1)));
     const depth = useTransform(progress, p => clamp(p * steps - i, 0, total - 1 - i));
 
-    const y = useTransform([arrive, depth], ([a, d]) => (1 - a) * vh * 1.1 - d * STACK_OFFSET);
+    const y = useTransform([arrive, depth], ([a, d]) => (1 - a) * vh * 1.1 - d * offset);
     const rotate = useTransform(arrive, a => (reduce ? 0 : (1 - a) * 8));
-    const scale = useTransform(depth, d => 1 - d * 0.06);
+    const scale = useTransform(depth, d => 1 - d * shrink);
     const dim = useTransform(depth, d => Math.min(d * 0.35, 0.6));
     const imgScale = useTransform(arrive, a => 1.3 - a * 0.3);
 
@@ -437,7 +446,7 @@ function StackCard({ project, i, total, progress, lang }) {
 
     return (
         <motion.div
-            style={{ y, rotate, scale, zIndex: i + 1, top: (total - 1) * STACK_OFFSET }}
+            style={{ y, rotate, scale, zIndex: i + 1, top: (total - 1) * offset }}
             className="absolute inset-x-0 bottom-0 origin-top will-change-transform"
         >
             <div className="relative h-full bg-white dark:bg-[#0A0E17] border border-neutral-200 dark:border-neutral-800 shadow-[0_-20px_60px_-20px_rgba(0,0,0,0.35)] overflow-hidden">
@@ -480,7 +489,7 @@ function StackCard({ project, i, total, progress, lang }) {
                             </Link>
                             {project.live_url && (
                                 <a href={project.live_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-neutral-500 hover:text-cyan-500 transition-colors">
-                                    <span className="w-1.5 h-1.5 bg-emerald-500 animate-pulse" />
+                                    <span className="w-1.5 h-1.5 bg-cyan-500 animate-pulse" />
                                     Live
                                 </a>
                             )}
@@ -497,7 +506,7 @@ function StackCard({ project, i, total, progress, lang }) {
 
 function Projects({ projects, lang }) {
     const ref = useRef(null);
-    const list = (projects || []).slice(0, 3);
+    const list = (projects || []).slice(0, 6);
     const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
     // La pile finale reste visible sur les 20 derniers % du scroll
     const progress = useTransform(scrollYProgress, v => Math.min(v / 0.8, 1));
@@ -538,8 +547,8 @@ function Projects({ projects, lang }) {
 
     if (list.length === 0) {
         return (
-            <section id="projets" className="py-24 border-b border-neutral-200/80 dark:border-neutral-800/80">
-                <div className="max-w-6xl mx-auto px-5 sm:px-8">
+            <section id="projets" className="bp-section border-b border-neutral-200/80 dark:border-neutral-800/80">
+                <div className="bp-container">
                     {header}
                     <div className="py-16 text-center font-mono text-xs text-neutral-500">[ {lang === 'en' ? 'COMING SOON' : 'BIENTÔT'} ]</div>
                 </div>
@@ -555,8 +564,8 @@ function Projects({ projects, lang }) {
             className="dark relative bg-[#030405]"
         >
             <div className="sticky top-0 h-[100svh] flex flex-col pt-24 sm:pt-28 pb-6 sm:pb-10 overflow-hidden">
-                <div className="max-w-6xl w-full mx-auto px-5 sm:px-8 mb-6 sm:mb-8">{header}</div>
-                <div className="relative flex-1 max-w-6xl w-full mx-auto px-5 sm:px-8">
+                <div className="bp-container mb-8 sm:mb-12">{header}</div>
+                <div className="relative flex-1 bp-container">
                     <div className="relative h-full">
                         {list.map((project, i) => (
                             <StackCard
@@ -583,9 +592,9 @@ function Writing({ blogs, lang }) {
     if (!blogs || blogs.length === 0) return null;
 
     return (
-        <section className="py-24 border-b border-neutral-200/80 dark:border-neutral-800/80">
-            <div className="max-w-6xl mx-auto px-5 sm:px-8">
-                <div className="flex items-end justify-between gap-6 mb-10">
+        <section className="bp-section border-b border-neutral-200/80 dark:border-neutral-800/80">
+            <div className="bp-container">
+                <div className="flex items-end justify-between gap-6 bp-section-head">
                     <SectionLabel index="03">{lang === 'en' ? 'Writing' : 'Écrits'}</SectionLabel>
                     <Link href="/blog" className="group inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400 mb-4">
                         Blog
@@ -670,18 +679,18 @@ function Contact({ lang }) {
     ];
 
     return (
-        <section id="contact" className="dark relative bg-[#030405] text-white pt-24 pb-28">
+        <section id="contact" className="dark relative bg-[#030405] text-white bp-section">
             <TalkMarquee lang={lang} />
 
-            <div className="max-w-6xl mx-auto px-5 sm:px-8 mt-20 grid lg:grid-cols-2 gap-16">
+            <div className="bp-container mt-20 grid lg:grid-cols-2 gap-16">
                 <div>
                     <SectionLabel index="04">Contact</SectionLabel>
-                    <h2 className="text-4xl sm:text-6xl font-black uppercase tracking-tighter leading-[0.95] text-neutral-900 dark:text-white">
+                    <h2 className="text-4xl sm:text-6xl lg:text-5xl font-black uppercase tracking-tighter leading-[0.95] text-neutral-900 dark:text-white">
                         <SplitReveal text={lang === 'en' ? 'Got a project?' : 'Un projet ?'} inView className="block" />
                         <SplitReveal text={lang === 'en' ? "Let's build it." : 'Construisons-le.'} inView delay={0.3} className="block text-cyan-500" />
                     </h2>
                     <Reveal delay={0.2}>
-                        <p className="mt-6 text-neutral-500 dark:text-neutral-400">
+                        <p className="mt-6 text-base sm:text-lg leading-relaxed text-neutral-500 dark:text-neutral-400">
                             {lang === 'en' ? 'Reply within 24h.' : 'Réponse sous 24h.'}
                         </p>
                     </Reveal>
@@ -714,7 +723,7 @@ function Contact({ lang }) {
                                     initial={{ opacity: 0, height: 0 }}
                                     animate={{ opacity: 1, height: 'auto' }}
                                     exit={{ opacity: 0, height: 0 }}
-                                    className="p-4 bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-xs font-mono font-bold uppercase tracking-wider"
+                                    className="p-4 bg-cyan-500/10 border border-cyan-500/30 text-blueprint-bluePrimary dark:text-blueprint-cyan text-xs font-mono font-bold uppercase tracking-wider"
                                 >
                                     {lang === 'en' ? 'Message sent ✓' : 'Message envoyé ✓'}
                                 </motion.div>
@@ -795,7 +804,7 @@ export default function Welcome({ projects = [], blogs = [] }) {
                 <Hero key={heroKey} lang={lang} />
 
                 <section id="manifeste" className="dark relative bg-[#030405] py-28 sm:py-40">
-                    <div className="max-w-5xl mx-auto px-5 sm:px-8">
+                    <div className="bp-container max-w-5xl">
                         <ScrollWords
                             className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight leading-[1.1] text-neutral-900 dark:text-white"
                             text={lang === 'en'

@@ -45,7 +45,7 @@ function Portrait() {
             transition={{ duration: 1.4, ease: EASE, delay: 0.3 }}
         >
             <motion.img
-                src="/profile.jpg"
+                src="/profile-2026.jpg"
                 alt="Franck Dimitri"
                 style={{ scale }}
                 className="absolute inset-0 w-full h-full object-cover grayscale group-hover:grayscale-0 transition-[filter] duration-700"
@@ -78,14 +78,14 @@ export default function About() {
                 type="profile"
                 title="À propos de Mr Dim's (Franck Dimitri)"
                 description="Qui est Mr Dim's ? Mbouom Franck Dimitri, ingénieur logiciel Full Stack à Yaoundé (Cameroun) depuis plus de 3 ans : Laravel, React, TypeScript, Docker et Linux."
-                image="/profile.jpg"
+                image="/profile-2026.jpg"
                 breadcrumbs={[{ name: 'À propos', path: '/about' }]}
             />
 
             <MotionConfig reducedMotion="user">
                 {/* Présentation */}
                 <section className="relative pt-20 sm:pt-28 pb-24">
-                    <div className="max-w-6xl mx-auto px-5 sm:px-8 grid lg:grid-cols-12 gap-14 items-end">
+                    <div className="bp-container grid lg:grid-cols-12 gap-14 items-end">
                         <div className="lg:col-span-7">
                             <motion.div
                                 className="flex items-center gap-3 font-mono text-xs font-bold uppercase tracking-widest text-cyan-600 dark:text-cyan-400 mb-6"
@@ -132,12 +132,12 @@ export default function About() {
                     </div>
 
                     {/* Chiffres clés */}
-                    <div className="max-w-6xl mx-auto px-5 sm:px-8 mt-20">
+                    <div className="bp-container mt-20">
                     <div className="grid grid-cols-2 md:grid-cols-4 border-t border-neutral-300 dark:border-neutral-800">
                         {facts.map((f, i) => (
                             <Reveal key={f.label} delay={i * 0.1} y={20} className="pt-6 pb-2 pr-4">
                                 <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-neutral-400">{f.label}</p>
-                                <p className={`mt-2 text-2xl sm:text-3xl font-black tracking-tight ${f.accent ? 'text-emerald-500' : 'text-neutral-900 dark:text-white'}`}>
+                                <p className={`mt-2 text-2xl sm:text-3xl font-black tracking-tight ${f.accent ? 'text-cyan-500' : 'text-neutral-900 dark:text-white'}`}>
                                     {f.value} {f.unit && <span className="text-base font-bold text-neutral-400">{f.unit}</span>}
                                 </p>
                             </Reveal>
@@ -147,8 +147,8 @@ export default function About() {
                 </section>
 
                 {/* Stack */}
-                <section className="dark relative bg-[#030405] py-28">
-                    <div className="max-w-6xl mx-auto px-5 sm:px-8">
+                <section className="dark relative bg-[#030405] bp-section">
+                    <div className="bp-container">
                         <h2 className="text-5xl sm:text-7xl font-black uppercase tracking-tighter text-white">
                             <span translate="no" className="notranslate"><SplitReveal text="Stack" inView /></span>
                         </h2>
@@ -177,8 +177,8 @@ export default function About() {
                 </section>
 
                 {/* Méthode */}
-                <section className="py-28">
-                    <div className="max-w-6xl mx-auto px-5 sm:px-8">
+                <section className="bp-section">
+                    <div className="bp-container">
                         <h2 className="text-5xl sm:text-7xl font-black uppercase tracking-tighter text-neutral-900 dark:text-white">
                             <SplitReveal text={en ? 'Method' : 'Méthode'} inView />
                         </h2>
@@ -199,7 +199,7 @@ export default function About() {
                 </section>
 
                 {/* Appel à l'action */}
-                <section className="dark relative bg-[#030405] py-32 text-center">
+                <section className="dark relative bg-[#030405] bp-section text-center">
                     <h2 className="text-5xl sm:text-8xl font-black uppercase tracking-tighter leading-[0.9] text-white">
                         <SplitReveal text={en ? 'Got a project?' : 'Un projet ?'} inView className="block" />
                     </h2>

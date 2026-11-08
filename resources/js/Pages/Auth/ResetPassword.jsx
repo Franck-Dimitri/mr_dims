@@ -3,7 +3,8 @@ import InputLabel from '@/Components/InputLabel';
 import PrimaryButton from '@/Components/PrimaryButton';
 import TextInput from '@/Components/TextInput';
 import GuestLayout from '@/Layouts/GuestLayout';
-import { Head, useForm } from '@inertiajs/react';
+import SEO from '@/Components/SEO';
+import { useForm } from '@inertiajs/react';
 
 export default function ResetPassword({ token, email }) {
     const { data, setData, post, processing, errors, reset } = useForm({
@@ -23,7 +24,11 @@ export default function ResetPassword({ token, email }) {
 
     return (
         <GuestLayout>
-            <Head title="Reset Password" />
+            <SEO
+                title="Réinitialisation du mot de passe"
+                description="Choisissez un nouveau mot de passe pour l'espace d'administration du portfolio de Mr Dim's."
+                noIndex
+            />
 
             <form onSubmit={submit}>
                 <div>

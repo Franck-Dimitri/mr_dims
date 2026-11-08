@@ -97,8 +97,8 @@ export default function ProfileCardBadge() {
 
                 {/* Card Header: Architectural Status & ID */}
                 <div className="relative z-10 flex items-center justify-between pb-4 border-b border-neutral-200 dark:border-neutral-800 text-xs">
-                    <span className="inline-flex items-center gap-2 px-3 py-1 rounded-none bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 font-bold text-[10px] tracking-wider uppercase font-mono">
-                        <span className="w-1.5 h-1.5 rounded-none bg-emerald-500 animate-pulse"></span>
+                    <span className="inline-flex items-center gap-2 px-3 py-1 rounded-none bg-cyan-500/10 border border-cyan-500/30 text-blueprint-bluePrimary dark:text-blueprint-cyan font-bold text-[10px] tracking-wider uppercase font-mono">
+                        <span className="w-1.5 h-1.5 rounded-none bg-cyan-500 animate-pulse"></span>
                         DISPONIBLE
                     </span>
 
@@ -114,7 +114,7 @@ export default function ProfileCardBadge() {
                         <div className="absolute -inset-1 bg-cyan-500/30 opacity-40 blur-sm group-hover:opacity-70 transition duration-500 rounded-none"></div>
                         <div className="relative p-1.5 border border-neutral-300 dark:border-neutral-700 bg-neutral-100 dark:bg-neutral-900 rounded-none">
                             <img
-                                src="/profile.jpg"
+                                src="/profile-2026.jpg"
                                 alt="Mr Dim's Dev"
                                 className="w-32 h-32 sm:w-40 sm:h-40 md:w-44 md:h-44 rounded-none object-cover object-center grayscale group-hover:grayscale-0 transition-all duration-500"
                             />

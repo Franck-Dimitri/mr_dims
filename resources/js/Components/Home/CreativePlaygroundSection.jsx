@@ -68,10 +68,10 @@ export default function CreativePlaygroundSection({ onOpenCv }) {
 
             <div className="flex items-center mt-6 justify-center gap-2">
               <span className="relative flex h-3 w-3 items-center justify-center">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-500 opacity-75"></span>
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-green-500"></span>
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-500 opacity-75"></span>
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-cyan-500"></span>
               </span>
-              <p className="text-xs font-mono font-bold text-green-500 tracking-wider">
+              <p className="text-xs font-mono font-bold text-cyan-500 tracking-wider">
                 {lang === "en" ? "System Ready / Available for Freelance & Contracts" : "Disponible pour projets & missions freelance"}
               </p>
             </div>

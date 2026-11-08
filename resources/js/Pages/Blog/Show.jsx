@@ -122,7 +122,7 @@ export default function Show({ blog, recentBlogs = [] }) {
             <MotionConfig reducedMotion="user">
                 {/* En-tête */}
                 <section className="pt-14 sm:pt-20 pb-12">
-                    <div className="max-w-6xl mx-auto px-5 sm:px-8">
+                    <div className="bp-container">
                         <motion.div
                             className="flex items-center justify-between gap-4 font-mono text-xs font-bold uppercase tracking-widest"
                             initial={{ opacity: 0, x: -10 }}
@@ -152,7 +152,7 @@ export default function Show({ blog, recentBlogs = [] }) {
 
                         <Reveal delay={0.5}>
                             <div className="mt-10 flex items-center gap-3">
-                                <img src="/profile.jpg" alt="" className="w-10 h-10 object-cover grayscale" />
+                                <img src="/profile-2026.jpg" alt="" className="w-10 h-10 object-cover grayscale" />
                                 <div>
                                     <p translate="no" className="notranslate text-sm font-bold text-neutral-900 dark:text-white">{blog.author || "Mr Dim's"}</p>
                                     <p className="font-mono text-[10px] uppercase tracking-widest text-neutral-400">Full Stack Engineer</p>
@@ -163,14 +163,14 @@ export default function Show({ blog, recentBlogs = [] }) {
                 </section>
 
                 {blog.image && (
-                    <section className="max-w-6xl mx-auto px-5 sm:px-8">
+                    <section className="bp-container">
                         <Cover src={blog.image} alt={blog.title} />
                     </section>
                 )}
 
                 {/* Article */}
-                <section className="py-20">
-                    <div className="max-w-6xl mx-auto px-5 sm:px-8 grid lg:grid-cols-12 gap-12">
+                <section className="bp-section">
+                    <div className="bp-container grid lg:grid-cols-12 gap-12">
                         <aside className="hidden lg:block lg:col-span-3">
                             <div className="sticky top-28 space-y-10">
                                 {toc.length > 0 && (
@@ -204,7 +204,7 @@ export default function Show({ blog, recentBlogs = [] }) {
                                             </button>
                                         ))}
                                         <button onClick={() => share('copy')} className="p-1.5 border border-neutral-300 dark:border-neutral-700 text-neutral-600 dark:text-neutral-400 hover:border-cyan-500 hover:text-cyan-500 transition-colors" aria-label="Copier le lien">
-                                            {copied ? <Check className="w-4 h-4 text-emerald-500" /> : <Link2 className="w-4 h-4" />}
+                                            {copied ? <Check className="w-4 h-4 text-cyan-500" /> : <Link2 className="w-4 h-4" />}
                                         </button>
                                     </div>
                                 </div>
@@ -221,7 +221,7 @@ export default function Show({ blog, recentBlogs = [] }) {
 
                 {/* Commentaires */}
                 <section className="pb-24">
-                    <div className="max-w-6xl mx-auto px-5 sm:px-8 grid lg:grid-cols-12 gap-12">
+                    <div className="bp-container grid lg:grid-cols-12 gap-12">
                         <div className="lg:col-span-8 lg:col-start-5">
                             <h2 className="text-3xl sm:text-4xl font-black uppercase tracking-tighter text-neutral-900 dark:text-white">
                                 {en ? 'Comments' : 'Commentaires'} <span className="text-neutral-400">({blog.comments?.length || 0})</span>
@@ -248,7 +248,7 @@ export default function Show({ blog, recentBlogs = [] }) {
                                             initial={{ opacity: 0, height: 0 }}
                                             animate={{ opacity: 1, height: 'auto' }}
                                             exit={{ opacity: 0, height: 0 }}
-                                            className="font-mono text-xs font-bold uppercase tracking-wider text-emerald-500"
+                                            className="font-mono text-xs font-bold uppercase tracking-wider text-cyan-500"
                                         >
                                             {en ? 'Comment published ✓' : 'Commentaire publié ✓'}
                                         </motion.p>
@@ -282,8 +282,8 @@ export default function Show({ blog, recentBlogs = [] }) {
 
                 {/* À lire ensuite */}
                 {next.length > 0 && (
-                    <section className="dark relative bg-[#030405] py-24">
-                        <div className="max-w-6xl mx-auto px-5 sm:px-8">
+                    <section className="dark relative bg-[#030405] bp-section">
+                        <div className="bp-container">
                             <h2 className="mb-10 text-4xl sm:text-6xl font-black uppercase tracking-tighter text-white">
                                 <SplitReveal text={en ? 'Read next' : 'À lire ensuite'} inView />
                             </h2>

@@ -149,7 +149,7 @@ function Name({ leaving }) {
                     transition={{ duration: leaving ? 0.6 : 1.3, ease: leaving ? EXIT : EASE }}
                 >
                     <motion.img
-                        src="/profile.jpg"
+                        src="/profile-2026.jpg"
                         alt=""
                         className="absolute inset-0 w-full h-full object-cover"
                         initial={{ scale: 1.35, filter: 'grayscale(1) brightness(0.7)' }}

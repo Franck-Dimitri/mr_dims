@@ -1,6 +1,7 @@
 import Checkbox from '@/Components/Checkbox';
 import GuestLayout from '@/Layouts/GuestLayout';
-import { Head, Link, useForm } from '@inertiajs/react';
+import SEO from '@/Components/SEO';
+import { Link, useForm } from '@inertiajs/react';
 
 export default function Login({ status, canResetPassword }) {
     const { data, setData, post, processing, errors, reset } = useForm({
@@ -19,10 +20,14 @@ export default function Login({ status, canResetPassword }) {
 
     return (
         <GuestLayout title="CONNEXION AU SYS_CTRL" subtitle="Veuillez décliner votre identité">
-            <Head title="Log in" />
+            <SEO
+                title="Connexion à l'espace administrateur"
+                description="Page de connexion à l'espace d'administration du portfolio de Mr Dim's (Franck Dimitri), ingénieur logiciel Full Stack."
+                noIndex
+            />
 
             {status && (
-                <div className="mb-4 text-xs font-mono font-medium text-green-500 bg-green-500/10 p-3 border border-green-500/20 rounded-sm">
+                <div className="mb-4 text-xs font-mono font-medium text-cyan-500 bg-cyan-500/10 p-3 border border-cyan-500/20 rounded-sm">
                     {status}
                 </div>
             )}
@@ -39,7 +44,7 @@ export default function Login({ status, canResetPassword }) {
                         value={data.email}
                         className="w-full bg-[#111827] border border-gray-700 text-white text-sm focus:ring-0 focus:border-[#22D3EE] rounded-sm px-4 py-2.5 transition-colors"
                         autoComplete="username"
-                        isFocused={true}
+                        autoFocus
                         onChange={(e) => setData('email', e.target.value)}
                     />
                     {errors.email && <p className="text-[10px] font-mono text-red-500 mt-1">{errors.email}</p>}

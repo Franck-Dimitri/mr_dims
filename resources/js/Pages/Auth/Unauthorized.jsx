@@ -1,11 +1,16 @@
 import GuestLayout from '@/Layouts/GuestLayout';
-import { Head, Link } from '@inertiajs/react';
+import SEO from '@/Components/SEO';
+import { Link } from '@inertiajs/react';
 import { motion } from 'framer-motion';
 
 export default function Unauthorized() {
     return (
         <GuestLayout title="ACCÈS REFUSÉ" subtitle="Niveau d'accréditation insuffisant">
-            <Head title="Accès Refusé" />
+            <SEO
+                title="Accès refusé à l'espace administrateur"
+                description="Vous n'avez pas les droits nécessaires pour accéder à cette page du portfolio de Mr Dim's."
+                noIndex
+            />
 
             <div className="flex flex-col items-center justify-center text-center space-y-6 py-4">
                 <motion.div

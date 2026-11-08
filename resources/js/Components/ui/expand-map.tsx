@@ -199,7 +199,7 @@ export function LocationMap({
                   className="drop-shadow-lg"
                   style={{ filter: "drop-shadow(0 0 10px rgba(52, 211, 153, 0.6))" }}
                 >
-                  <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" fill="#34D399" />
+                  <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" fill="#00D9FF" />
                   <circle cx="12" cy="9" r="2.5" className="fill-[#070A10]" />
                 </svg>
               </motion.div>
@@ -243,7 +243,7 @@ export function LocationMap({
                   strokeWidth="2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  className="text-emerald-400"
+                  className="text-cyan-400"
                   animate={{
                     filter: isHovered
                       ? "drop-shadow(0 0 8px rgba(52, 211, 153, 0.6))"
@@ -265,7 +265,7 @@ export function LocationMap({
               }}
               transition={{ duration: 0.2 }}
             >
-              <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              <div className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
               <span className="text-[10px] font-medium text-gray-500 dark:text-gray-400 tracking-wide uppercase">Live</span>
             </motion.div>
           </div>
@@ -296,7 +296,7 @@ export function LocationMap({
             </AnimatePresence>
 
             <motion.div
-              className="h-px bg-gradient-to-r from-emerald-500/50 via-emerald-400/30 to-transparent"
+              className="h-px bg-gradient-to-r from-cyan-500/50 via-cyan-400/30 to-transparent"
               initial={{ scaleX: 0, originX: 0 }}
               animate={{
                 scaleX: isHovered || isExpanded ? 1 : 0.3,
