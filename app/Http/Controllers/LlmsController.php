@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Blog;
 use App\Models\Project;
+use App\Models\Service;
 use Illuminate\Http\Response;
 use Illuminate\Support\Str;
 
@@ -28,6 +29,7 @@ class LlmsController extends Controller
         $url = rtrim(config('app.url'), '/');
         $projects = Project::orderByDesc('is_featured')->orderByDesc('created_at')->get();
         $blogs = Blog::where('status', 'published')->orderByDesc('published_at')->get();
+        $services = Service::where('is_active', true)->orderBy('position')->get();
 
         $lines = [
             "# Mr Dim's (Mbouom Franck Dimitri)",
@@ -70,6 +72,15 @@ class LlmsController extends Controller
         }
 
         $lines[] = '';
+        $lines[] = '## Services';
+        $lines[] = '';
+        foreach ($services as $service) {
+            $audience = $service->audience ? " Pour : {$service->audience}." : '';
+            $lines[] = "- [{$service->title}]({$url}/services/{$service->slug}) : " . $this->oneLine($service->excerpt)
+                . $audience . " Tarif : {$service->priceLabel()}.";
+        }
+
+        $lines[] = '';
         $lines[] = '## Articles';
         $lines[] = '';
         foreach ($blogs as $blog) {
@@ -83,6 +94,7 @@ class LlmsController extends Controller
             "- [Accueil]({$url}) : présentation de Mr Dim's",
             "- [À propos]({$url}/about) : parcours, stack et méthode de travail",
             "- [Projets]({$url}/projects) : toutes les réalisations",
+            "- [Services]({$url}/services) : grille d'offres, tarifs et conditions",
             "- [Blog]({$url}/blog) : articles techniques",
             "- [Contact]({$url}/contact) : formulaire, WhatsApp et email",
         ]);

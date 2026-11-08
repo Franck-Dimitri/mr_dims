@@ -1,129 +1,181 @@
 import React from 'react';
-import { Head, Link } from '@inertiajs/react';
-import { motion } from 'framer-motion';
+import { Link } from '@inertiajs/react';
+import { motion, MotionConfig } from 'framer-motion';
+import { ArrowUpRight, MessageCircle } from 'lucide-react';
 import BlueprintLayout from '@/Layouts/BlueprintLayout';
+import SEO from '@/Components/SEO';
 import { useLanguage } from '@/Context/LanguageContext';
+import { EASE, PageHeader, Reveal } from '@/Components/Home/Motion';
+import { CONDITIONS, formatPrice, PROCESS, WHATSAPP } from './shared';
 
-export default function Services({ services }) {
-    const { t, lang } = useLanguage() || { lang: 'fr', t: (k) => k };
-    
-    const fadeInUp = {
-        hidden: { opacity: 0, y: 30 },
-        visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } }
-    };
-
-    const staggerContainer = {
-        hidden: { opacity: 0 },
-        visible: {
-            opacity: 1,
-            transition: { staggerChildren: 0.15 }
-        }
-    };
+export default function Index({ services = [] }) {
+    const { lang } = useLanguage() || { lang: 'fr' };
+    const en = lang === 'en';
 
     return (
         <BlueprintLayout>
-            <Head title="Services - Implémentations Techniques" />
+            <SEO
+                title="Services de Mr Dim's — Sites, Mobile Money et apps de gestion à Yaoundé"
+                description="Six offres de 150 000 FCFA pour un site vitrine à plus de 1 500 000 FCFA pour une app métier : intégration Orange Money et MTN MoMo, boutiques, maintenance et régie. Tarifs et conditions."
+                breadcrumbs={[{ name: 'Services', path: '/services' }]}
+            />
 
-            <section className="relative pt-32 pb-16 border-b border-blueprint-bluePrimary/20 dark:border-blueprint-cyan/20 z-10 font-sans">
-                <div className="max-w-[90rem] mx-auto px-4 sm:px-6 lg:px-8">
-                    <motion.div 
-                        initial="hidden"
-                        animate="visible"
-                        variants={staggerContainer}
+            <MotionConfig reducedMotion="user">
+                <PageHeader label={en ? 'What I offer' : 'Offres'} title="Services" count={services.length}>
+                    <motion.p
+                        className="mt-8 max-w-2xl text-base sm:text-lg text-neutral-600 dark:text-neutral-400"
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.6, ease: EASE, delay: 0.5 }}
                     >
-                        <motion.div variants={fadeInUp} className="flex items-center gap-6 mb-6 font-mono text-xs text-blueprint-bluePrimary dark:text-blueprint-cyan font-bold">
-                            <div className="flex items-center gap-2">
-                                <div className="w-2 h-2 rounded-full bg-blueprint-bluePrimary dark:bg-blueprint-cyan animate-pulse"></div>
-                                Offres d'Ingénierie
-                            </div>
-                            <div className="h-px bg-gray-300 dark:bg-gray-800 w-12"></div>
-                            <div>
-                                Statut: Disponible
-                            </div>
-                        </motion.div>
+                        {en
+                            ? 'Six offers, from 150,000 FCFA for a showcase site to over 1,500,000 FCFA for a business app, plus ongoing maintenance.'
+                            : 'Six offres, de 150 000 FCFA pour un site vitrine à plus de 1 500 000 FCFA pour une app métier, plus la maintenance au mois.'}
+                    </motion.p>
+                </PageHeader>
 
-                        <motion.h1 variants={fadeInUp} className="text-5xl md:text-6xl font-bold leading-tight tracking-tight mb-6 font-sans">
-                            <span className="block text-blueprint-textDark dark:text-white">Implémentations &</span>
-                            <span className="block text-blueprint-bluePrimary dark:text-blueprint-cyan">Services</span>
-                        </motion.h1>
+                {/* ── Offres ── */}
+                <section className="pb-20 sm:pb-28">
+                    <div className="bp-container">
+                        <ul className="border-t border-neutral-200 dark:border-neutral-800">
+                            {services.map((service, i) => (
+                                <Reveal as="li" key={service.id} delay={i * 0.06} y={20}>
+                                    <Link
+                                        href={`/services/${service.slug}`}
+                                        className="group relative grid gap-5 py-9 sm:py-11 border-b border-neutral-200 dark:border-neutral-800 lg:grid-cols-12 lg:gap-8 lg:items-start"
+                                    >
+                                        {/* trait cyan qui se déploie au survol */}
+                                        <span aria-hidden="true" className="absolute left-0 top-0 h-px w-0 bg-cyan-500 transition-all duration-700 ease-out group-hover:w-full" />
 
-                        <motion.p variants={fadeInUp} className="text-base text-gray-600 dark:text-gray-400 leading-relaxed max-w-2xl">
-                            Je fournis des services d'ingénierie logicielle pour construire des produits digitaux performants, sécurisés et scalables.
-                        </motion.p>
-                    </motion.div>
-                </div>
-            </section>
+                                        <div className="lg:col-span-4 flex gap-5">
+                                            <span className="pt-1.5 font-mono text-xs font-bold text-neutral-400">{String(i + 1).padStart(2, '0')}</span>
+                                            <div className="transition-transform duration-500 group-hover:translate-x-1.5">
+                                                <h2 className="text-2xl sm:text-3xl font-black uppercase tracking-tight leading-[1.05] text-neutral-900 dark:text-white">
+                                                    {service.title}
+                                                </h2>
+                                                {service.audience && (
+                                                    <p className="mt-3 font-mono text-[11px] font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">
+                                                        {en ? 'For' : 'Pour'} : {service.audience}
+                                                    </p>
+                                                )}
+                                            </div>
+                                        </div>
 
-            <section className="py-24 relative z-10 font-sans">
-                <div className="max-w-[90rem] mx-auto px-4 sm:px-6 lg:px-8">
-                    <motion.div 
-                        initial="hidden"
-                        whileInView="visible"
-                        viewport={{ once: true, margin: "-50px" }}
-                        variants={staggerContainer}
-                        className="grid md:grid-cols-2 gap-8 lg:gap-12"
-                    >
-                        {services.map((service, idx) => (
-                            <motion.div 
-                                key={service.id || service.ref_id} 
-                                variants={fadeInUp} 
-                                className="group bg-white dark:bg-[#0B0F19] border border-gray-200 dark:border-gray-800 p-8 lg:p-12 relative overflow-hidden transition-colors hover:border-blueprint-bluePrimary dark:hover:border-blueprint-cyan flex flex-col rounded-2xl shadow-sm hover:shadow-md"
-                            >
-                                {/* Decorative elements */}
-                                <div className="absolute top-0 right-0 w-24 h-24 border-l border-b border-gray-100 dark:border-gray-800 opacity-50 group-hover:border-blueprint-bluePrimary/30 dark:group-hover:border-blueprint-cyan/30 transition-colors"></div>
-                                
-                                <div className="font-mono text-xs font-bold text-blueprint-bluePrimary dark:text-blueprint-cyan mb-6 border-b border-gray-200 dark:border-gray-800 pb-2 inline-block">
-                                    REF: {service.ref_id}
-                                </div>
-                                
-                                <h3 className="text-2xl lg:text-3xl font-bold tracking-tight mb-4 group-hover:text-blueprint-bluePrimary dark:group-hover:text-blueprint-cyan transition-colors">
-                                    <Link href={`/services/${service.slug}`} className="hover:underline">
-                                        {service.title}
-                                    </Link>
-                                </h3>
-                                
-                                <p className="text-gray-600 dark:text-gray-400 text-sm leading-relaxed mb-8 opacity-90 h-auto sm:h-24 font-sans">
-                                    {service.excerpt}
-                                </p>
-                                
-                                <div className="mt-auto mb-6">
-                                    <div className="text-xs font-semibold text-gray-500 mb-3">
-                                        Technologies & Stack
-                                    </div>
-                                    <div className="flex flex-wrap gap-2">
-                                        {(typeof service.tech_stack === 'string' ? JSON.parse(service.tech_stack) : service.tech_stack || []).map(t => (
-                                            <span key={t} className="px-3 py-1 bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-700 text-xs font-medium rounded-lg">
-                                                {t}
+                                        <div className="lg:col-span-4 pl-9 lg:pl-0 lg:pr-4">
+                                            <p className="text-neutral-600 dark:text-neutral-400">{service.excerpt}</p>
+                                            {service.tech_stack?.length > 0 && (
+                                                <div className="mt-4 flex flex-wrap gap-1.5">
+                                                    {service.tech_stack.map((tech) => (
+                                                        <span key={tech} className="px-2 py-1 border border-neutral-200 dark:border-neutral-800 font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500">
+                                                            {tech}
+                                                        </span>
+                                                    ))}
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        <div className="lg:col-span-4 pl-9 lg:pl-0 flex items-end justify-between gap-4 lg:flex-col lg:items-end lg:justify-start lg:text-right">
+                                            <div>
+                                                <span className="block font-mono text-[10px] font-bold uppercase tracking-widest text-neutral-400">
+                                                    {en ? 'Price' : 'Tarif'}
+                                                </span>
+                                                <span className="mt-1 block text-lg sm:text-xl font-black tracking-tight text-neutral-900 dark:text-white tabular-nums">
+                                                    {formatPrice(service, en)}
+                                                </span>
+                                            </div>
+                                            <span className="flex h-11 w-11 shrink-0 items-center justify-center border border-neutral-300 dark:border-neutral-700 text-neutral-500 transition-all duration-500 group-hover:border-cyan-500 group-hover:bg-cyan-500 group-hover:text-white lg:mt-6">
+                                                <ArrowUpRight className="h-4 w-4 transition-transform duration-500 group-hover:rotate-45" />
                                             </span>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <Link href={`/services/${service.slug}`} className="text-xs font-bold text-blueprint-bluePrimary dark:text-blueprint-cyan hover:underline flex items-center gap-1">
-                                        Détails du service 
-                                        <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+                                        </div>
                                     </Link>
-                                </div>
-                            </motion.div>
-                        ))}
-                    </motion.div>
-                    
-                    <motion.div 
-                        initial="hidden"
-                        whileInView="visible"
-                        viewport={{ once: true }}
-                        variants={staggerContainer}
-                        className="mt-16 text-center"
-                    >
-                        <motion.div variants={fadeInUp}>
-                            <Link href="/contact" className="inline-flex items-center justify-center gap-3 px-8 py-4 bg-blueprint-bluePrimary dark:bg-blueprint-cyan text-white dark:text-gray-900 font-bold text-xs rounded-xl hover:scale-105 transition-transform shadow-lg">
-                                Demander un Devis
+                                </Reveal>
+                            ))}
+                        </ul>
+
+                        {services.length === 0 && (
+                            <p className="py-20 text-center font-mono text-xs text-neutral-500">[ {en ? 'NOTHING HERE YET' : 'RIEN POUR LE MOMENT'} ]</p>
+                        )}
+                    </div>
+                </section>
+
+                {/* ── Méthode ── */}
+                <section className="bp-section border-t border-neutral-200/80 dark:border-neutral-800/80">
+                    <div className="bp-container">
+                        <div className="bp-section-head flex items-center gap-3 font-mono text-xs font-bold uppercase tracking-widest text-cyan-600 dark:text-cyan-400">
+                            <span className="h-px w-12 bg-cyan-500" />
+                            {en ? 'How I work' : 'Méthode'}
+                        </div>
+                        <ol className="grid gap-px bg-neutral-200 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-800 sm:grid-cols-2 lg:grid-cols-4">
+                            {PROCESS.map((step, i) => (
+                                <Reveal as="li" key={step.fr.title} delay={i * 0.08} className="bg-white dark:bg-[#0A0E17] p-7 sm:p-8">
+                                    <span className="font-mono text-xs font-bold text-cyan-600 dark:text-cyan-400">{String(i + 1).padStart(2, '0')}</span>
+                                    <h3 className="mt-6 text-lg font-black uppercase tracking-tight text-neutral-900 dark:text-white">
+                                        {step[en ? 'en' : 'fr'].title}
+                                    </h3>
+                                    <p className="mt-3 text-sm text-neutral-600 dark:text-neutral-400">{step[en ? 'en' : 'fr'].text}</p>
+                                </Reveal>
+                            ))}
+                        </ol>
+                    </div>
+                </section>
+
+                {/* ── Conditions ── */}
+                <section className="bp-section border-t border-neutral-200/80 dark:border-neutral-800/80">
+                    <div className="bp-container grid gap-12 lg:grid-cols-12">
+                        <div className="lg:col-span-4">
+                            <div className="flex items-center gap-3 font-mono text-xs font-bold uppercase tracking-widest text-cyan-600 dark:text-cyan-400">
+                                <span className="h-px w-12 bg-cyan-500" />
+                                {en ? 'Terms' : 'Conditions'}
+                            </div>
+                            <p className="mt-6 text-neutral-600 dark:text-neutral-400">
+                                {en ? 'The same rules on every quote, written down from the start.' : 'Les mêmes règles sur chaque devis, écrites dès le départ.'}
+                            </p>
+                        </div>
+                        <dl className="lg:col-span-8 border-t border-neutral-200 dark:border-neutral-800">
+                            {CONDITIONS.map((c, i) => (
+                                <Reveal key={c.fr.title} delay={i * 0.06} y={14} className="grid gap-2 py-6 border-b border-neutral-200 dark:border-neutral-800 sm:grid-cols-[16rem_1fr] sm:gap-8">
+                                    <dt className="font-black uppercase tracking-tight text-neutral-900 dark:text-white">{c[en ? 'en' : 'fr'].title}</dt>
+                                    <dd className="text-neutral-600 dark:text-neutral-400">{c[en ? 'en' : 'fr'].text}</dd>
+                                </Reveal>
+                            ))}
+                        </dl>
+                    </div>
+                </section>
+
+                {/* ── Appel à l'action ── */}
+                <section className="bp-section border-t border-neutral-200/80 dark:border-neutral-800/80">
+                    <div className="bp-container flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
+                        <Reveal>
+                            <h2 className="text-4xl sm:text-6xl font-black uppercase tracking-tighter leading-[0.95] text-neutral-900 dark:text-white">
+                                {en ? 'A custom project?' : 'Un projet sur-mesure ?'}
+                            </h2>
+                            <p className="mt-6 max-w-xl text-base sm:text-lg text-neutral-600 dark:text-neutral-400">
+                                {en
+                                    ? 'A free 20-minute call to frame your need, check feasibility and get an estimate, with no commitment.'
+                                    : 'Un échange offert de 20 minutes pour cadrer votre besoin, vérifier la faisabilité et obtenir une estimation, sans engagement.'}
+                            </p>
+                        </Reveal>
+                        <Reveal delay={0.15} className="flex flex-wrap gap-3 lg:shrink-0 lg:justify-end">
+                            <a
+                                href={WHATSAPP(en ? 'Hello Franck, I would like to discuss a project.' : 'Bonjour Franck, j’aimerais échanger sur un projet.')}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-2 px-6 py-4 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-mono text-xs font-bold uppercase tracking-wider transition-colors duration-300 hover:bg-cyan-500 dark:hover:bg-cyan-500 dark:hover:text-white"
+                            >
+                                <MessageCircle className="h-4 w-4" />
+                                WhatsApp
+                            </a>
+                            <Link
+                                href="/contact"
+                                className="inline-flex items-center gap-2 px-6 py-4 border border-neutral-300 dark:border-neutral-700 font-mono text-xs font-bold uppercase tracking-wider text-neutral-900 dark:text-white transition-colors duration-300 hover:border-cyan-500 hover:text-cyan-600 dark:hover:text-cyan-400"
+                            >
+                                {en ? 'Contact form' : 'Formulaire de contact'}
+                                <ArrowUpRight className="h-4 w-4" />
                             </Link>
-                        </motion.div>
-                    </motion.div>
-                </div>
-            </section>
+                        </Reveal>
+                    </div>
+                </section>
+            </MotionConfig>
         </BlueprintLayout>
     );
 }

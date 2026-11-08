@@ -22,7 +22,7 @@
         <priority>0.9</priority>
     </url>
     <url>
-        <loc>{{ url('/packs') }}</loc>
+        <loc>{{ url('/services') }}</loc>
         <lastmod>{{ now()->tz('UTC')->toAtomString() }}</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.8</priority>
@@ -39,6 +39,18 @@
         <changefreq>monthly</changefreq>
         <priority>0.8</priority>
     </url>
+
+    {{-- Fiches des offres de services --}}
+    @foreach ($services as $service)
+        @if (!empty($service->slug))
+            <url>
+                <loc>{{ url('/services/' . $service->slug) }}</loc>
+                <lastmod>{{ ($service->updated_at ?? now())->tz('UTC')->toAtomString() }}</lastmod>
+                <changefreq>monthly</changefreq>
+                <priority>0.8</priority>
+            </url>
+        @endif
+    @endforeach
 
     {{-- Dynamic Project Case Studies --}}
     @foreach ($projects as $project)
