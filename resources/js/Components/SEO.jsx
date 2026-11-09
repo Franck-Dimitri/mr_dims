@@ -3,19 +3,30 @@ import { Head, usePage } from '@inertiajs/react';
 
 export const SITE_URL = 'https://mrdims.dev';
 const SITE_NAME = "Mr Dim's";
-const DEFAULT_IMAGE = `${SITE_URL}/og-banner.png`;
-const DEFAULT_DESCRIPTION = "Mr Dim's (Mbouom Franck Dimitri), ingénieur logiciel Full Stack basé à Yaoundé, Cameroun. Applications web Laravel et React, APIs, paiements Mobile Money et déploiement.";
+const DEFAULT_IMAGE = `${SITE_URL}/og-mrdims-2026.jpg`; // 1200 × 630, aperçu des liens partagés
+const DEFAULT_DESCRIPTION = "Mr Dim's (Kouongme Mbouom Franck Dimitri), ingénieur logiciel Full Stack basé à Yaoundé, Cameroun. Applications web Laravel et React, paiements Mobile Money et déploiement.";
 
 // Identité unique, reprise telle quelle sur toutes les pages (Google et les IA relient ainsi toutes les mentions)
 export const PERSON = {
     '@type': 'Person',
     '@id': `${SITE_URL}/#person`,
-    name: 'Mbouom Franck Dimitri',
+    name: 'Kouongme Mbouom Franck Dimitri',
     givenName: 'Franck Dimitri',
-    familyName: 'Mbouom',
-    alternateName: ["Mr Dim's", "Mr Dim's Dev", 'Franck Dimitri', 'mrdimsdev'],
+    familyName: 'Kouongme Mbouom',
+    // Toutes les façons dont on peut le chercher : chacune doit mener à cette même personne
+    alternateName: [
+        "Mr Dim's", 'Mr Dims', 'MrDims', "Mr Dim's Dev", 'mrdimsdev',
+        'Franck Dimitri', 'Dimitri', 'Franck Dimitri Kouongme', 'Franck Dimitri Mbouom',
+        'Kouongme Mbouom', 'Mbouom Franck Dimitri', 'Kouongme', 'Mbouom',
+    ],
     url: SITE_URL,
-    image: `${SITE_URL}/profile-2026.jpg`,
+    image: {
+        '@type': 'ImageObject',
+        url: `${SITE_URL}/profile-2026.jpg`,
+        width: 800,
+        height: 840,
+        caption: "Kouongme Mbouom Franck Dimitri (Mr Dim's)",
+    },
     email: 'mailto:contact@mrdims.dev',
     jobTitle: 'Ingénieur Logiciel Full Stack',
     description: "Ingénieur logiciel Full Stack (Laravel, React) basé à Yaoundé, Cameroun, connu sous le nom de Mr Dim's.",
@@ -140,7 +151,7 @@ export default function SEO({
             <title>{fullTitle}</title>
             <meta head-key="description" name="description" content={desc} />
             <meta head-key="robots" name="robots" content={noIndex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
-            <meta head-key="author" name="author" content="Mbouom Franck Dimitri (Mr Dim's)" />
+            <meta head-key="author" name="author" content="Kouongme Mbouom Franck Dimitri (Mr Dim's)" />
             <link head-key="canonical" rel="canonical" href={canonical} />
 
             <meta head-key="og:type" property="og:type" content={ogType} />
@@ -151,7 +162,11 @@ export default function SEO({
             <meta head-key="og:title" property="og:title" content={fullTitle} />
             <meta head-key="og:description" property="og:description" content={desc} />
             <meta head-key="og:image" property="og:image" content={ogImage} />
-            <meta head-key="og:image:alt" property="og:image:alt" content={fullTitle} />
+            <meta head-key="og:image:secure_url" property="og:image:secure_url" content={ogImage} />
+            {ogImage === DEFAULT_IMAGE && <meta head-key="og:image:type" property="og:image:type" content="image/jpeg" />}
+            {ogImage === DEFAULT_IMAGE && <meta head-key="og:image:width" property="og:image:width" content="1200" />}
+            {ogImage === DEFAULT_IMAGE && <meta head-key="og:image:height" property="og:image:height" content="630" />}
+            <meta head-key="og:image:alt" property="og:image:alt" content={ogImage === DEFAULT_IMAGE ? "Franck Dimitri Kouongme Mbouom (Mr Dim's), ingénieur logiciel Full Stack à Yaoundé" : fullTitle} />
             {type === 'article' && article?.publishedTime && (
                 <meta head-key="article:published_time" property="article:published_time" content={article.publishedTime} />
             )}
@@ -166,6 +181,7 @@ export default function SEO({
             <meta head-key="twitter:title" name="twitter:title" content={fullTitle} />
             <meta head-key="twitter:description" name="twitter:description" content={desc} />
             <meta head-key="twitter:image" name="twitter:image" content={ogImage} />
+            <meta head-key="twitter:image:alt" name="twitter:image:alt" content={ogImage === DEFAULT_IMAGE ? "Franck Dimitri Kouongme Mbouom (Mr Dim's)" : fullTitle} />
 
             <script head-key="jsonld" type="application/ld+json">
                 {JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })}

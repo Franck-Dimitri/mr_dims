@@ -13,16 +13,25 @@
 
         {{-- Secours si le serveur SSR est indisponible : la page reste décrite pour les robots --}}
         @if (empty($__inertiaSsrResponse))
-            <title>Mr Dim's — Franck Dimitri, Ingénieur Logiciel Full Stack à Yaoundé</title>
-            <meta name="description" content="Mr Dim's (Mbouom Franck Dimitri), ingénieur logiciel Full Stack à Yaoundé, Cameroun : applications web Laravel et React, APIs et paiements Mobile Money.">
+            <title>Mr Dim's — Franck Dimitri Kouongme Mbouom, Ingénieur Logiciel Full Stack à Yaoundé</title>
+            <meta name="description" content="Mr Dim's (Kouongme Mbouom Franck Dimitri), ingénieur logiciel Full Stack à Yaoundé, Cameroun : applications web Laravel et React, APIs et paiements Mobile Money.">
             <link rel="canonical" href="{{ url()->current() }}">
             <meta property="og:type" content="website">
             <meta property="og:site_name" content="Mr Dim's">
             <meta property="og:url" content="{{ url()->current() }}">
-            <meta property="og:title" content="Mr Dim's — Franck Dimitri, Ingénieur Logiciel Full Stack">
-            <meta property="og:image" content="https://mrdims.dev/og-banner.png">
+            <meta property="og:title" content="Mr Dim's — Franck Dimitri Kouongme Mbouom, Ingénieur Logiciel Full Stack">
+            <meta property="og:image" content="https://mrdims.dev/og-mrdims-2026.jpg">
+            <meta property="og:image:width" content="1200">
+            <meta property="og:image:height" content="630">
             <meta name="twitter:card" content="summary_large_image">
         @endif
+
+        {{-- Profils officiels : relient ce site aux comptes de Kouongme Mbouom Franck Dimitri (Mr Dim's) --}}
+        <link rel="me" href="https://github.com/Franck-Dimitri">
+        <link rel="me" href="https://www.linkedin.com/in/franck-dimitri-kouongme">
+        <link rel="me" href="https://x.com/mrdimsdev">
+        <link rel="me" href="https://www.instagram.com/mrdimsdev">
+        <link rel="me" href="https://www.facebook.com/share/19szWdHnMt/">
 
         {{-- Contexte lisible par les IA (spécification llmstxt.org) --}}
         <link rel="alternate" type="text/markdown" href="{{ url('/llms.txt') }}" title="llms.txt">

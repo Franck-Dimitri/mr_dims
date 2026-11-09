@@ -76,8 +76,8 @@ export default function About() {
         <BlueprintLayout>
             <SEO
                 type="profile"
-                title="À propos de Mr Dim's (Franck Dimitri)"
-                description="Qui est Mr Dim's ? Mbouom Franck Dimitri, ingénieur logiciel Full Stack à Yaoundé (Cameroun) depuis plus de 3 ans : Laravel, React, TypeScript, Docker et Linux."
+                title="À propos de Mr Dim's (Franck Dimitri Kouongme Mbouom)"
+                description="Qui est Mr Dim's ? Kouongme Mbouom Franck Dimitri, ingénieur logiciel Full Stack à Yaoundé (Cameroun) depuis plus de 3 ans : Laravel, React, TypeScript, Docker et Linux."
                 image="/profile-2026.jpg"
                 breadcrumbs={[{ name: 'À propos', path: '/about' }]}
             />
@@ -101,6 +101,13 @@ export default function About() {
                                 <SplitReveal text="Franck" className="block" delay={0.1} />
                                 <SplitReveal text="Dimitri" className="block" delay={0.35} />
                             </h1>
+
+                            {/* Nom complet et nom professionnel, en texte visible : c'est ce que lisent Google et les IA */}
+                            <Reveal delay={0.55}>
+                                <p translate="no" className="notranslate mt-6 font-mono text-xs sm:text-sm font-bold uppercase tracking-widest text-cyan-600 dark:text-cyan-400">
+                                    Kouongme Mbouom Franck Dimitri · alias Mr Dim's
+                                </p>
+                            </Reveal>
 
                             <Reveal delay={0.7}>
                                 <p className="mt-8 max-w-lg text-lg text-neutral-600 dark:text-neutral-400">

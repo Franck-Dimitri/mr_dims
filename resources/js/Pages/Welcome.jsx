@@ -796,8 +796,8 @@ export default function Welcome({ projects = [], blogs = [] }) {
             </AnimatePresence>
 
             <SEO
-                title="Mr Dim's — Franck Dimitri, Ingénieur Logiciel Full Stack à Yaoundé"
-                description="Mr Dim's (Mbouom Franck Dimitri) est un ingénieur logiciel Full Stack basé à Yaoundé, Cameroun : applications web Laravel et React, APIs, paiements Mobile Money et déploiement."
+                title="Mr Dim's — Franck Dimitri Kouongme Mbouom, Ingénieur Logiciel Full Stack à Yaoundé"
+                description="Mr Dim's, c'est Franck Dimitri Kouongme Mbouom, ingénieur logiciel Full Stack à Yaoundé (Cameroun) : applications web Laravel et React, paiements Mobile Money et déploiement."
             />
 
             <MotionConfig reducedMotion="user">

@@ -251,7 +251,7 @@ export default function BlueprintLayout({ children }) {
                                     </h3>
                                 </div>
                                 <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 leading-relaxed max-w-sm font-sans">
-                                    Développeur Full-Stack spécialisé en Laravel, React et TypeScript. Je conçois des interfaces modernes et des applications web utiles, rapides et maintenables.
+                                    <span translate="no" className="notranslate font-semibold text-neutral-700 dark:text-neutral-200">Franck Dimitri Kouongme Mbouom</span>, développeur Full-Stack à Yaoundé spécialisé en Laravel, React et TypeScript. Je conçois des applications web utiles, rapides et maintenables.
                                 </p>
 
                                 {/* Boutons Sociaux en Carrés Épurés : GitHub, X, Instagram, Facebook, Mail */}
