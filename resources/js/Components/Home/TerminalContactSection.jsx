@@ -26,12 +26,12 @@ export default function TerminalContactSection() {
                     <div className="flex items-center gap-2 border-b border-gray-200 dark:border-gray-800 pb-4 mb-6">
                         <span className="w-3 h-3 rounded-full bg-red-500"></span>
                         <span className="w-3 h-3 rounded-full bg-yellow-500"></span>
-                        <span className="w-3 h-3 rounded-full bg-green-500"></span>
+                        <span className="w-3 h-3 rounded-full bg-cyan-500"></span>
                         <span className="text-xs text-gray-500 font-mono ml-2">Contact Direct & Devis</span>
                     </div>
 
                     {recentlySuccessful && (
-                        <div className="mb-6 p-4 bg-green-500/10 border border-green-500 text-green-600 dark:text-green-400 text-sm rounded-xl">
+                        <div className="mb-6 p-4 bg-cyan-500/10 border border-cyan-500 text-blueprint-bluePrimary dark:text-blueprint-cyan text-sm rounded-xl">
                             Votre message a bien été transmis. Je vous réponds sous 24h !
                         </div>
                     )}

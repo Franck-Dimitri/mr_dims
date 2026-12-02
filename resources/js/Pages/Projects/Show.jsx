@@ -1,368 +1,257 @@
-import React, { useState } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
-import { motion } from 'framer-motion';
+import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Link } from '@inertiajs/react';
+import { AnimatePresence, motion, MotionConfig, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { ArrowLeft, ArrowUpRight, X } from 'lucide-react';
 import BlueprintLayout from '@/Layouts/BlueprintLayout';
 import SEO from '@/Components/SEO';
-import ReactMarkdown from 'react-markdown';
 import { useLanguage } from '@/Context/LanguageContext';
+import { EASE, Magnetic, Reveal, SplitReveal } from '@/Components/Home/Motion';
+import HoverList from '@/Components/Home/HoverList';
+import Markdown from '@/Components/Home/Markdown';
+
+const parseList = (data, fallback = []) => {
+    if (!data) return fallback;
+    if (Array.isArray(data)) return data;
+    try { return JSON.parse(data); } catch (e) { return String(data).split(',').map(s => s.trim()); }
+};
+
+function Cover({ src, alt }) {
+    const ref = useRef(null);
+    const reduce = useReducedMotion();
+    const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
+    const scale = useTransform(scrollYProgress, [0, 1], [reduce ? 1 : 1.2, 1]);
+    const y = useTransform(scrollYProgress, [0, 1], ['-6%', reduce ? '-6%' : '6%']);
+
+    return (
+        <motion.div
+            ref={ref}
+            className="relative aspect-[16/9] overflow-hidden bg-neutral-200 dark:bg-neutral-900"
+            initial={{ clipPath: 'inset(12% 8% 12% 8%)', opacity: 0 }}
+            animate={{ clipPath: 'inset(0% 0% 0% 0%)', opacity: 1 }}
+            transition={{ duration: 1.4, ease: EASE, delay: 0.5 }}
+        >
+            <motion.img src={src} alt={alt} style={{ scale, y }} className="absolute inset-0 w-full h-full object-cover object-top" />
+        </motion.div>
+    );
+}
 
 export default function Show({ project, otherProjects = [] }) {
     const { lang } = useLanguage() || { lang: 'fr' };
-    const [selectedImage, setSelectedImage] = useState(null);
+    const en = lang === 'en';
+    const [lightbox, setLightbox] = useState(null);
 
-    const fadeInUp = {
-        hidden: { opacity: 0, y: 20 },
-        visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: 'easeOut' } }
-    };
+    const stack = parseList(project.tech_stack);
+    const images = parseList(project.images);
+    const features = parseList(project.key_features);
+    const cover = project.cover_image || images[0] || null;
+    const gallery = images.filter(img => img !== cover);
+    const done = project.end_date ? project.end_date <= new Date().toISOString().split('T')[0] : false;
 
-    const staggerContainer = {
-        hidden: { opacity: 0 },
-        visible: {
-            opacity: 1,
-            transition: { staggerChildren: 0.1 }
-        }
-    };
+    useEffect(() => {
+        const onKey = (e) => e.key === 'Escape' && setLightbox(null);
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, []);
 
-    const parseJSON = (data, defaultVal) => {
-        if (!data) return defaultVal;
-        if (Array.isArray(data)) return data;
-        if (typeof data === 'string') {
-            try { return JSON.parse(data); } 
-            catch (e) { return data.split(',').map(s => s.trim()); }
-        }
-        return defaultVal;
-    };
+    const facts = [
+        project.category && { label: en ? 'Type' : 'Type', value: project.category.replace('_', ' ') },
+        project.client && { label: 'Client', value: project.client },
+        project.development_time && { label: en ? 'Duration' : 'Durée', value: project.development_time },
+        { label: en ? 'Status' : 'Statut', value: done ? (en ? 'Delivered' : 'Livré') : (en ? 'In progress' : 'En cours'), accent: true },
+    ].filter(Boolean);
 
-    const techStack = parseJSON(project.tech_stack, ['LARAVEL', 'REACT', 'TAILWIND']);
-    const images = parseJSON(project.images, []);
-    
-    const todayStr = new Date().toISOString().split('T')[0];
-    const isCompleted = project.end_date ? (project.end_date <= todayStr) : false;
-
-    const handleLike = () => {
-        router.post(route('projects.like', project.slug), {}, {
-            preserveScroll: true
-        });
-    };
+    const others = otherProjects.map(p => ({
+        key: p.id,
+        href: `/projects/${p.slug}`,
+        title: p.title,
+        meta: p.category?.replace('_', ' ') || '',
+        image: p.cover_image || (p.images && p.images[0]) || null,
+    }));
 
     return (
         <BlueprintLayout>
-            <SEO 
-                title={`${project.title} — Architecture & Ingénierie | Franck Dimitri`}
-                description={project.excerpt || `Étude de cas et architecture logicielle du projet ${project.title} conçu par Franck Dimitri (Mr Dim's).`}
-                keywords={`${project.title}, ${Array.isArray(techStack) ? techStack.join(', ') : 'Architecture Logicielle'}, Franck Dimitri, Mr Dim's`}
-                image={project.cover_image || (images && images.length > 0 ? images[0] : null)}
+            <SEO
+                type="project"
+                title={project.title}
+                description={project.excerpt || `${project.title}, un projet de Mr Dim's (Franck Dimitri).`}
+                image={cover}
+                project={{
+                    name: project.title,
+                    keywords: stack,
+                    liveUrl: project.live_url,
+                    codeRepository: project.repository_url,
+                    dateCreated: project.created_at,
+                }}
+                breadcrumbs={[{ name: 'Projets', path: '/projects' }, { name: project.title, path: `/projects/${project.slug}` }]}
             />
-            
-            {/* ========================================================= */}
-            {/* 1. BARRE DE RETOUR ARCHITECTURALE                         */}
-            {/* ========================================================= */}
-            <div className="border-b border-neutral-200/80 dark:border-neutral-800/80 bg-white/60 dark:bg-[#070A10]/60 backdrop-blur-md py-4 font-mono text-xs">
-                <div className="max-w-6xl mx-auto px-5 sm:px-8 flex justify-between items-center">
-                    <Link 
-                        href="/projects" 
-                        className="inline-flex items-center gap-2 text-neutral-500 hover:text-cyan-500 font-bold uppercase transition-colors"
-                    >
-                        <span>←</span>
-                        <span>{lang === 'en' ? 'Back to Projects' : 'Retour aux projets'}</span>
-                    </Link>
-                    
-                    <div className="text-[11px] font-bold text-neutral-400 uppercase hidden sm:flex items-center gap-3">
-                        <span>REF: {project.slug.toUpperCase()}</span>
-                        <span>·</span>
-                        <span>{new Date(project.created_at).toLocaleDateString('fr-FR')}</span>
-                    </div>
-                </div>
-            </div>
 
-            {/* ========================================================= */}
-            {/* 2. DÉTAILS DU PROJET                                      */}
-            {/* ========================================================= */}
-            <article className="py-16 relative z-10 font-sans">
-                <div className="max-w-6xl mx-auto px-5 sm:px-8">
-                    <motion.div 
-                        initial="hidden"
-                        animate="visible"
-                        variants={staggerContainer}
-                        className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14"
-                    >
-                        {/* Contenu Principal (Gauche) */}
-                        <div className="lg:col-span-8">
-                            <motion.div variants={fadeInUp} className="mb-10">
-                                <div className="relative inline-flex items-center gap-2 px-3 py-1 bg-cyan-500/10 border border-cyan-500/30 text-cyan-600 dark:text-cyan-400 font-mono text-[11px] font-bold uppercase tracking-widest mb-4 rounded-none">
-                                    <span className="w-1.5 h-1.5 bg-cyan-500 rounded-none"></span>
-                                    <span>{project.category || 'PROJET_WEB'}</span>
-                                </div>
+            <MotionConfig reducedMotion="user">
+                {/* En-tête */}
+                <section className="pt-14 sm:pt-20 pb-12">
+                    <div className="bp-container">
+                        <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6, ease: EASE }}>
+                            <Link href="/projects" className="group inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-widest text-neutral-500 hover:text-cyan-500 transition-colors">
+                                <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
+                                {en ? 'Projects' : 'Projets'}
+                            </Link>
+                        </motion.div>
 
-                                <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-neutral-900 dark:text-white uppercase leading-tight mb-5">
-                                    {project.title}
-                                </h1>
+                        <h1 className={`mt-10 max-w-5xl font-black uppercase tracking-tighter leading-[0.92] text-neutral-900 dark:text-white ${project.title.length > 32 ? 'text-[clamp(2.25rem,5vw,4.25rem)]' : 'text-[clamp(2.75rem,8vw,6.5rem)]'}`}>
+                            <SplitReveal text={project.title} delay={0.1} stagger={0.02} />
+                        </h1>
 
-                                <p className="text-base sm:text-lg text-neutral-600 dark:text-neutral-300 leading-relaxed font-sans border-l-2 border-cyan-500 pl-4">
-                                    {project.excerpt}
-                                </p>
-                            </motion.div>
-
-                            {/* Galerie d'Images Carrée avec Coins + */}
-                            <motion.div variants={fadeInUp} className="mb-12">
-                                {images.length > 0 ? (
-                                    <div className="space-y-4">
-                                        {/* Image Principale */}
-                                        <div 
-                                            className="relative border border-neutral-300 dark:border-neutral-800 bg-neutral-100 dark:bg-[#0A0E17] rounded-none overflow-hidden cursor-pointer group"
-                                            onClick={() => setSelectedImage(images[0])}
-                                        >
-                                            <span className="absolute -top-2 -left-1.5 text-xs font-mono font-bold text-cyan-500 z-20">+</span>
-                                            <span className="absolute -top-2 -right-1.5 text-xs font-mono font-bold text-cyan-500 z-20">+</span>
-                                            <span className="absolute -bottom-2 -left-1.5 text-xs font-mono font-bold text-cyan-500 z-20">+</span>
-                                            <span className="absolute -bottom-2 -right-1.5 text-xs font-mono font-bold text-cyan-500 z-20">+</span>
-
-                                            <img 
-                                                src={images[0]} 
-                                                alt={`${project.title} - Vue principale`} 
-                                                className="w-full h-auto object-cover rounded-none transition-transform duration-500 group-hover:scale-[1.01]" 
-                                            />
-                                        </div>
-                                        
-                                        {/* Vignettes secondaires */}
-                                        {images.length > 1 && (
-                                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                                                {images.slice(1).map((img, idx) => (
-                                                    <div 
-                                                        key={idx} 
-                                                        className="relative border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-[#0A0E17] aspect-video overflow-hidden cursor-pointer group rounded-none" 
-                                                        onClick={() => setSelectedImage(img)}
-                                                    >
-                                                        <span className="absolute -top-1.5 -left-1 text-[9px] font-mono font-bold text-cyan-500 z-20">+</span>
-                                                        <span className="absolute -top-1.5 -right-1 text-[9px] font-mono font-bold text-cyan-500 z-20">+</span>
-                                                        <span className="absolute -bottom-1.5 -left-1 text-[9px] font-mono font-bold text-cyan-500 z-20">+</span>
-                                                        <span className="absolute -bottom-1.5 -right-1 text-[9px] font-mono font-bold text-cyan-500 z-20">+</span>
-
-                                                        <img 
-                                                            src={img} 
-                                                            alt={`${project.title} - Capture ${idx + 1}`} 
-                                                            className="w-full h-full object-cover filter grayscale group-hover:grayscale-0 transition-all duration-300 rounded-none" 
-                                                        />
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        )}
-                                    </div>
-                                ) : (
-                                    <div className="relative border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-[#0A0E17] aspect-video flex items-center justify-center rounded-none">
-                                        <span className="font-mono text-xs text-neutral-400">[ AUCUN VISUEL DISPONIBLE ]</span>
-                                    </div>
-                                )}
-                            </motion.div>
-
-                            {/* Corps du texte Markdown */}
-                            <motion.div variants={fadeInUp} className="prose dark:prose-invert max-w-none font-sans text-neutral-700 dark:text-neutral-300 leading-relaxed">
-                                <ReactMarkdown>
-                                    {project.description_markdown || 'Spécifications et documentation technique du système.'}
-                                </ReactMarkdown>
-                            </motion.div>
-
-                            {/* Fonctionnalités clés en blocs carrés */}
-                            {project.key_features && project.key_features.length > 0 && (
-                                <div className="mt-14 pt-10 border-t border-neutral-200 dark:border-neutral-800">
-                                    <div className="font-mono text-xs font-bold text-cyan-600 dark:text-cyan-400 uppercase tracking-widest mb-6">
-                                        // CARACTÉRISTIQUES DU SYSTÈME
-                                    </div>
-                                    <div className="grid sm:grid-cols-2 gap-4">
-                                        {project.key_features.map((feature, idx) => (
-                                            <div 
-                                                key={idx} 
-                                                className="relative p-5 border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#0A0E17] rounded-none group hover:border-cyan-500/50 transition-colors"
-                                            >
-                                                <span className="absolute -top-1.5 -left-1 text-[9px] font-mono font-bold text-cyan-500">+</span>
-                                                <span className="absolute -top-1.5 -right-1 text-[9px] font-mono font-bold text-cyan-500">+</span>
-                                                <div className="font-mono text-[10px] text-cyan-500 font-bold mb-1">
-                                                    FEATURE_{String(idx + 1).padStart(2, '0')}
-                                                </div>
-                                                <p className="text-xs sm:text-sm font-semibold text-neutral-900 dark:text-white uppercase tracking-tight">
-                                                    {feature}
-                                                </p>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
+                        <div className="mt-10 flex flex-col md:flex-row md:items-end justify-between gap-8">
+                            {project.excerpt && (
+                                <Reveal delay={0.4}>
+                                    <p className="max-w-xl text-lg text-neutral-600 dark:text-neutral-400">{project.excerpt}</p>
+                                </Reveal>
                             )}
-                        </div>
-
-                        {/* Barre Latérale (Métadonnées & Actions) */}
-                        <div className="lg:col-span-4 space-y-6">
-                            
-                            {/* Actions Principales (Live & Repo) */}
-                            <motion.div variants={fadeInUp} className="flex flex-col gap-3">
+                            <Reveal delay={0.5} className="flex flex-wrap gap-3 shrink-0">
                                 {project.live_url && (
-                                    <a 
-                                        href={project.live_url} 
-                                        target="_blank" 
-                                        rel="noreferrer" 
-                                        className="relative w-full flex items-center justify-between px-6 py-3.5 bg-cyan-600 hover:bg-cyan-500 text-white font-mono font-bold text-xs uppercase tracking-wider transition-colors rounded-none shadow-md shadow-cyan-600/20"
-                                    >
-                                        <span className="absolute -top-1 -left-1 text-[9px] font-mono font-bold text-cyan-300">+</span>
-                                        <span className="absolute -top-1 -right-1 text-[9px] font-mono font-bold text-cyan-300">+</span>
-                                        <span className="absolute -bottom-1 -left-1 text-[9px] font-mono font-bold text-cyan-300">+</span>
-                                        <span className="absolute -bottom-1 -right-1 text-[9px] font-mono font-bold text-cyan-300">+</span>
-
-                                        <span className="flex items-center gap-2">
-                                            <span className="w-1.5 h-1.5 bg-white rounded-none animate-pulse"></span>
-                                            ACCÉDER AU SITE LIVE
-                                        </span>
-                                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                                        </svg>
-                                    </a>
+                                    <Magnetic>
+                                        <a href={project.live_url} target="_blank" rel="noreferrer" className="group relative inline-flex items-center gap-3 px-6 py-3.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-mono font-bold text-xs uppercase tracking-wider overflow-hidden">
+                                            <span className="absolute inset-0 bg-cyan-500 translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]" />
+                                            <span className="relative w-1.5 h-1.5 bg-cyan-400 animate-pulse" />
+                                            <span className="relative">{en ? 'Live site' : 'Voir le site'}</span>
+                                            <ArrowUpRight className="relative w-4 h-4 group-hover:rotate-45 transition-transform duration-500" />
+                                        </a>
+                                    </Magnetic>
                                 )}
-                                
-                                {project.repository_url ? (
-                                    <a 
-                                        href={project.repository_url} 
-                                        target="_blank" 
-                                        rel="noreferrer" 
-                                        className="relative w-full flex items-center justify-between px-6 py-3.5 border border-neutral-300 dark:border-neutral-700 text-neutral-900 dark:text-neutral-100 hover:border-cyan-500 hover:text-cyan-500 font-mono font-bold text-xs uppercase tracking-wider transition-colors rounded-none"
-                                    >
-                                        <span className="absolute -top-1 -left-1 text-[9px] font-mono font-bold text-neutral-400">+</span>
-                                        <span className="absolute -top-1 -right-1 text-[9px] font-mono font-bold text-neutral-400">+</span>
-                                        <span className="absolute -bottom-1 -left-1 text-[9px] font-mono font-bold text-neutral-400">+</span>
-                                        <span className="absolute -bottom-1 -right-1 text-[9px] font-mono font-bold text-neutral-400">+</span>
-
-                                        <span>VOIR LE CODE SOURCE</span>
-                                        <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                                            <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-                                        </svg>
-                                    </a>
-                                ) : (
-                                    <div className="w-full flex items-center justify-between px-6 py-3.5 border border-dashed border-neutral-300 dark:border-neutral-800 text-neutral-400 font-mono font-bold text-xs uppercase rounded-none">
-                                        <span>DÉPÔT PRIVÉ CLIENT</span>
-                                        <span>🔒</span>
-                                    </div>
+                                {project.repository_url && (
+                                    <Magnetic>
+                                        <a href={project.repository_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 px-6 py-3.5 border border-neutral-300 dark:border-neutral-700 hover:border-cyan-500 hover:text-cyan-500 text-neutral-900 dark:text-white font-mono font-bold text-xs uppercase tracking-wider transition-colors">
+                                            Code
+                                            <ArrowUpRight className="w-4 h-4" />
+                                        </a>
+                                    </Magnetic>
                                 )}
+                            </Reveal>
+                        </div>
+                    </div>
+                </section>
 
-                                {/* Like Button */}
-                                <div className="flex items-center justify-between px-5 py-3 bg-white dark:bg-[#0A0E17] border border-neutral-200 dark:border-neutral-800 rounded-none">
-                                    <span className="font-mono text-xs text-neutral-500 uppercase">Apprécier ce projet</span>
-                                    <button
-                                        onClick={handleLike}
-                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 border border-rose-500/30 rounded-none transition-colors font-mono font-bold text-xs"
-                                    >
-                                        <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
-                                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-                                        </svg>
-                                        <span>{project.likes_count || 0}</span>
-                                    </button>
+                {/* Couverture */}
+                {cover && (
+                    <section className="bp-container">
+                        <button onClick={() => setLightbox(cover)} className="block w-full cursor-zoom-in">
+                            <Cover src={cover} alt={project.title} />
+                        </button>
+                    </section>
+                )}
+
+                {/* Contenu + fiche */}
+                <section className="bp-section">
+                    <div className="bp-container grid lg:grid-cols-12 gap-14">
+                        <aside className="lg:col-span-4 lg:order-2">
+                            <div className="lg:sticky lg:top-28 space-y-8">
+                                <div className="border-t border-neutral-300 dark:border-neutral-800">
+                                    {facts.map((f, i) => (
+                                        <Reveal key={f.label} delay={i * 0.06} y={14}>
+                                            <div className="flex items-baseline justify-between gap-4 py-4 border-b border-neutral-300 dark:border-neutral-800">
+                                                <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-neutral-400">{f.label}</span>
+                                                <span className={`text-right font-bold ${f.accent ? (done ? 'text-blueprint-bluePrimary' : 'text-cyan-500') : 'text-neutral-900 dark:text-white'}`}>{f.value}</span>
+                                            </div>
+                                        </Reveal>
+                                    ))}
                                 </div>
-                            </motion.div>
-
-                            {/* Fiche Métadonnées Carrée avec Coins + */}
-                            <motion.div 
-                                variants={fadeInUp} 
-                                className="relative border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#0A0E17] p-6 rounded-none font-mono text-xs"
-                            >
-                                <span className="absolute -top-2 -left-1.5 text-xs font-mono font-bold text-cyan-500 select-none">+</span>
-                                <span className="absolute -top-2 -right-1.5 text-xs font-mono font-bold text-cyan-500 select-none">+</span>
-                                <span className="absolute -bottom-2 -left-1.5 text-xs font-mono font-bold text-cyan-500 select-none">+</span>
-                                <span className="absolute -bottom-2 -right-1.5 text-xs font-mono font-bold text-cyan-500 select-none">+</span>
-
-                                <div className="font-mono text-[11px] font-bold text-cyan-600 dark:text-cyan-400 uppercase tracking-widest pb-3 mb-5 border-b border-neutral-100 dark:border-neutral-800">
-                                    [ SPÉCIFICATIONS TECHNIQUES ]
-                                </div>
-
-                                <div className="space-y-4">
-                                    <div>
-                                        <div className="text-[10px] text-neutral-400 uppercase mb-2">STACK TECHNIQUE</div>
+                                {stack.length > 0 && (
+                                    <Reveal delay={0.3} y={14}>
+                                        <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-neutral-400 mb-3">Stack</p>
                                         <div className="flex flex-wrap gap-1.5">
-                                            {techStack.map(tech => (
-                                                <span key={tech} className="px-2 py-0.5 bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700 rounded-none uppercase font-bold text-[10px]">
+                                            {stack.map(tech => (
+                                                <span key={tech} translate="no" className="notranslate px-2.5 py-1 font-mono text-[11px] font-bold uppercase border border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 hover:border-cyan-500 hover:text-cyan-500 transition-colors">
                                                     {tech}
                                                 </span>
                                             ))}
                                         </div>
-                                    </div>
-                                    
-                                    {project.development_time && (
-                                        <div className="pt-3 border-t border-neutral-100 dark:border-neutral-800">
-                                            <div className="text-[10px] text-neutral-400 uppercase mb-1">DURÉE DU PROJET</div>
-                                            <div className="font-bold text-neutral-900 dark:text-white">{project.development_time}</div>
-                                        </div>
-                                    )}
-
-                                    {project.client && (
-                                        <div className="pt-3 border-t border-neutral-100 dark:border-neutral-800">
-                                            <div className="text-[10px] text-neutral-400 uppercase mb-1">CLIENT / ENTITÉ</div>
-                                            <div className="font-bold text-neutral-900 dark:text-white">{project.client}</div>
-                                        </div>
-                                    )}
-
-                                    <div className="pt-3 border-t border-neutral-100 dark:border-neutral-800">
-                                        <div className="text-[10px] text-neutral-400 uppercase mb-1">STATUT D'EXÉCUTION</div>
-                                        <div className="flex items-center gap-2 font-bold text-emerald-600 dark:text-emerald-400">
-                                            <span className="w-1.5 h-1.5 bg-emerald-500 rounded-none animate-pulse"></span>
-                                            <span>{isCompleted ? 'DÉPLOYÉ & OPÉRATIONNEL' : 'EN COURS D\'ÉVOLUTION'}</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </motion.div>
-                        </div>
-                    </motion.div>
-                </div>
-            </article>
-
-            {/* ========================================================= */}
-            {/* 3. AUTRES PROJETS CONNEXES                                */}
-            {/* ========================================================= */}
-            {otherProjects && otherProjects.length > 0 && (
-                <section className="py-16 border-t border-neutral-200/80 dark:border-neutral-800/80 bg-neutral-50/50 dark:bg-[#080C14]/50 relative z-10 font-sans">
-                    <div className="max-w-6xl mx-auto px-5 sm:px-8">
-                        <div className="flex justify-between items-center mb-8">
-                            <div>
-                                <span className="font-mono text-xs font-bold uppercase text-cyan-600 dark:text-cyan-400">
-                                    [ AUTRES RÉALISATIONS ]
-                                </span>
-                                <h2 className="text-xl sm:text-2xl font-black uppercase text-neutral-900 dark:text-white">
-                                    Poursuivre l'exploration
-                                </h2>
+                                    </Reveal>
+                                )}
                             </div>
-                            <Link href="/projects" className="font-mono text-xs font-bold text-cyan-600 dark:text-cyan-400 hover:text-cyan-500 uppercase">
-                                Tous les projets →
-                            </Link>
-                        </div>
+                        </aside>
 
-                        <div className="grid md:grid-cols-3 gap-6">
-                            {otherProjects.slice(0, 3).map((other) => (
-                                <Link 
-                                    href={`/projects/${other.slug}`} 
-                                    key={other.id} 
-                                    className="relative group bg-white dark:bg-[#0A0E17] border border-neutral-200 dark:border-neutral-800 p-5 rounded-none hover:border-cyan-500/50 transition-all flex flex-col justify-between"
-                                >
-                                    <span className="absolute -top-1.5 -left-1 text-[9px] font-mono font-bold text-cyan-500">+</span>
-                                    <span className="absolute -top-1.5 -right-1 text-[9px] font-mono font-bold text-cyan-500">+</span>
-                                    <span className="absolute -bottom-1.5 -left-1 text-[9px] font-mono font-bold text-cyan-500">+</span>
-                                    <span className="absolute -bottom-1.5 -right-1 text-[9px] font-mono font-bold text-cyan-500">+</span>
-
-                                    <div>
-                                        <div className="text-[10px] font-mono font-bold text-cyan-500 uppercase mb-2">
-                                            {other.category || 'PROJET'}
-                                        </div>
-                                        <h3 className="text-sm font-bold text-neutral-900 dark:text-white uppercase group-hover:text-cyan-500 transition-colors line-clamp-1 mb-2">
-                                            {other.title}
-                                        </h3>
-                                        <p className="text-xs text-neutral-600 dark:text-neutral-400 line-clamp-2">
-                                            {other.excerpt}
-                                        </p>
-                                    </div>
-
-                                    <div className="mt-4 pt-3 border-t border-neutral-100 dark:border-neutral-800 font-mono text-xs font-bold text-cyan-600 dark:text-cyan-400 uppercase flex items-center justify-between">
-                                        <span>Voir le projet</span>
-                                        <span>→</span>
-                                    </div>
-                                </Link>
-                            ))}
-                        </div>
+                        <Reveal className="lg:col-span-8 lg:order-1">
+                            <Markdown>{project.description_markdown}</Markdown>
+                        </Reveal>
                     </div>
                 </section>
-            )}
+
+                {/* Fonctionnalités clés */}
+                {features.length > 0 && (
+                    <section className="dark relative bg-[#030405] bp-section">
+                        <div className="bp-container">
+                            <h2 className="text-4xl sm:text-6xl font-black uppercase tracking-tighter text-white">
+                                <SplitReveal text={en ? 'Key features' : 'Points clés'} inView />
+                            </h2>
+                            <div className="mt-12 border-t border-neutral-800">
+                                {features.map((feature, i) => (
+                                    <Reveal key={i} delay={Math.min(i * 0.06, 0.4)} y={20}>
+                                        <div className="group flex items-start gap-6 sm:gap-10 py-6 border-b border-neutral-800">
+                                            <span className="font-mono text-xs font-bold text-cyan-400 pt-1.5">{String(i + 1).padStart(2, '0')}</span>
+                                            <p className="flex-1 text-lg sm:text-2xl font-bold text-neutral-300 group-hover:text-white group-hover:translate-x-2 transition-all duration-500">
+                                                {typeof feature === 'string' ? feature : feature.title || feature.name}
+                                            </p>
+                                        </div>
+                                    </Reveal>
+                                ))}
+                            </div>
+                        </div>
+                    </section>
+                )}
+
+                {/* Galerie */}
+                {gallery.length > 0 && (
+                    <section className="bp-section">
+                        <div className="bp-container grid sm:grid-cols-2 gap-5">
+                            {gallery.map((img, i) => (
+                                <Reveal key={img} delay={(i % 2) * 0.1} className={i % 3 === 0 ? 'sm:col-span-2' : ''}>
+                                    <button onClick={() => setLightbox(img)} className="group block w-full aspect-[16/10] overflow-hidden bg-neutral-200 dark:bg-neutral-900 cursor-zoom-in">
+                                        <img src={img} alt="" loading="lazy" className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]" />
+                                    </button>
+                                </Reveal>
+                            ))}
+                        </div>
+                    </section>
+                )}
+
+                {/* Autres projets */}
+                {others.length > 0 && (
+                    <section className="pb-28 pt-8">
+                        <div className="bp-container">
+                            <p className="mb-8 font-mono text-xs font-bold uppercase tracking-widest text-cyan-600 dark:text-cyan-400">
+                                {en ? 'More work' : 'Autres projets'}
+                            </p>
+                            <HoverList items={others} />
+                        </div>
+                    </section>
+                )}
+
+                {/* Lightbox (portail : au-dessus du header) */}
+                {typeof document !== 'undefined' && createPortal(<AnimatePresence>
+                    {lightbox && (
+                        <motion.div
+                            className="fixed inset-0 z-[60] flex items-center justify-center p-4 sm:p-10 bg-black/90 backdrop-blur-sm cursor-zoom-out"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            onClick={() => setLightbox(null)}
+                        >
+                            <motion.img
+                                src={lightbox}
+                                alt=""
+                                className="max-w-full max-h-full object-contain"
+                                initial={{ scale: 0.9, y: 20 }}
+                                animate={{ scale: 1, y: 0 }}
+                                exit={{ scale: 0.95, opacity: 0 }}
+                                transition={{ duration: 0.4, ease: EASE }}
+                            />
+                            <button className="absolute top-5 right-5 p-3 text-white/70 hover:text-white" aria-label="Fermer">
+                                <X className="w-6 h-6" />
+                            </button>
+                        </motion.div>
+                    )}
+                </AnimatePresence>, document.body)}
+            </MotionConfig>
         </BlueprintLayout>
     );
 }

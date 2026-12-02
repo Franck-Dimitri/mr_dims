@@ -8,6 +8,36 @@
     html, body, button, input, select, textarea {
         font-family: 'Nunito', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
     }
+
+    /* Lecture fluide : titres équilibrés sur leurs lignes, pas de mot isolé en fin de paragraphe */
+    h1, h2, h3, h4 {
+        text-wrap: balance;
+    }
+
+    p, li, blockquote {
+        text-wrap: pretty;
+        @apply leading-relaxed;
+    }
+}
+
+@layer components {
+    /*
+     * Gabarit Blueprint : une seule largeur de contenu et les mêmes marges extérieures partout.
+     * 24 px sur mobile, 40 px sur tablette, 64 px sur ordinateur, de part et d'autre.
+     */
+    .bp-container {
+        @apply mx-auto w-full max-w-6xl px-6 sm:px-10 lg:px-16;
+    }
+
+    /* Rythme vertical entre deux sections : 80 px, 112 px puis 128 px selon l'écran */
+    .bp-section {
+        @apply py-20 sm:py-28 lg:py-32;
+    }
+
+    /* En-tête de section : sur-titre, titre et introduction, avec un écart fixe avant le contenu */
+    .bp-section-head {
+        @apply mb-12 sm:mb-16;
+    }
 }
 
 @keyframes marquee {
@@ -65,4 +95,43 @@
             linear-gradient(to right, rgba(6, 182, 212, 0.1) 1px, transparent 1px),
             linear-gradient(to bottom, rgba(6, 182, 212, 0.1) 1px, transparent 1px);
     }
+}
+
+/* Fond global : lueur qui dérive + grain */
+@keyframes aurora-drift {
+    0%, 100% { transform: translate(-50%, 0) scale(1); }
+    33% { transform: translate(-42%, 4vmax) scale(1.08); }
+    66% { transform: translate(-58%, 2vmax) scale(0.95); }
+}
+
+.bg-aurora {
+    animation: aurora-drift 24s ease-in-out infinite;
+}
+
+.bg-grain {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bg-aurora { animation: none; }
+}
+
+/* Google Translate : masque la barre, les infobulles et le surlignage */
+iframe.skiptranslate,
+.goog-te-banner-frame,
+#goog-gt-tt,
+.goog-te-balloon-frame,
+.goog-tooltip,
+.goog-te-spinner-pos,
+#google_translate_element {
+    display: none !important;
+}
+
+body {
+    top: 0 !important;
+}
+
+.goog-text-highlight {
+    background: none !important;
+    box-shadow: none !important;
 }

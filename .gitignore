@@ -40,3 +40,6 @@ telegram-bot/.env
 *.sqlite.gz
 portfolio_*.gz
 /var/backups
+
+# Bundle SSR généré par "npm run build"
+/bootstrap/ssr

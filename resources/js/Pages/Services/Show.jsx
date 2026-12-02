@@ -1,566 +1,193 @@
-import React, { useState } from 'react';
-import { Head, Link } from '@inertiajs/react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React from 'react';
+import { Link } from '@inertiajs/react';
+import { motion, MotionConfig } from 'framer-motion';
+import { ArrowLeft, ArrowUpRight, MessageCircle } from 'lucide-react';
 import BlueprintLayout from '@/Layouts/BlueprintLayout';
-import { 
-    CheckCircle2, 
-    ArrowLeft, 
-    ArrowRight, 
-    ShieldCheck, 
-    Zap, 
-    Code2, 
-    Cpu, 
-    Layers, 
-    Headphones, 
-    HelpCircle, 
-    ChevronDown, 
-    MessageSquare, 
-    Clock, 
-    Sparkles, 
-    FileText, 
-    ExternalLink,
-    Terminal,
-    Crosshair,
-    Settings,
-    ShieldAlert
-} from 'lucide-react';
+import SEO from '@/Components/SEO';
+import Markdown from '@/Components/Home/Markdown';
+import { useLanguage } from '@/Context/LanguageContext';
+import { EASE, Magnetic, Reveal, SplitReveal } from '@/Components/Home/Motion';
+import { CONDITIONS, formatPrice, isOnQuote, PROCESS, WHATSAPP } from './shared';
 
 export default function Show({ service, otherServices = [] }) {
-    const [openFaqIndex, setOpenFaqIndex] = useState(0);
-
-    const fadeInUp = {
-        hidden: { opacity: 0, y: 25 },
-        visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } }
-    };
-
-    const staggerContainer = {
-        hidden: { opacity: 0 },
-        visible: {
-            opacity: 1,
-            transition: { staggerChildren: 0.1 }
-        }
-    };
-
-    const techStack = typeof service.tech_stack === 'string' 
-        ? JSON.parse(service.tech_stack) 
-        : (service.tech_stack || []);
-
-    const deliverables = [
-        {
-            code: "DELIV_01",
-            icon: Code2,
-            title: "Code Source Propriétaire",
-            desc: "Licence d'utilisation exclusive. Code propre, modulaire et structuré selon les meilleures pratiques architecturales."
-        },
-        {
-            code: "DELIV_02",
-            icon: Zap,
-            title: "Haute Performance & SEO",
-            desc: "Optimisation de la vitesse de chargement, indexation Google et respect strict des standards Web Core Vitals."
-        },
-        {
-            code: "DELIV_03",
-            icon: ShieldCheck,
-            title: "Sécurité & Audit OWASP",
-            desc: "Protection contre les vulnérabilités (XSS, CSRF, Injection SQL) et chiffrement fort des données sensibles."
-        },
-        {
-            code: "DELIV_04",
-            icon: Layers,
-            title: "Panel Admin Sur-Mesure",
-            desc: "Interface de gestion autonome pour administrer vos contenus et données sans compétences en programmation."
-        },
-        {
-            code: "DELIV_05",
-            icon: Cpu,
-            title: "Intégrations API & Passerelles",
-            desc: "Connexion sécurisée aux services tiers (Mobile Money, Stripe, SMS Gateway, CRM & Webhooks)."
-        },
-        {
-            code: "DELIV_06",
-            icon: Headphones,
-            title: "Support & Garantie Technique",
-            desc: "Accompagnement, formation à la prise en main et période de garantie corrective post-déploiement."
-        }
-    ];
-
-    const processSteps = [
-        {
-            phase: "PHASE_01",
-            title: "Cadrage & Spécifications",
-            desc: "Analyse approfondie du besoin, rédaction du cahier des charges et validation des objectifs du projet."
-        },
-        {
-            phase: "PHASE_02",
-            title: "Architecture & Modélisation",
-            desc: "Schématisation du modèle de données (SGBD), choix de la stack et prototypage de l'interface UX/UI."
-        },
-        {
-            phase: "PHASE_03",
-            title: "Développement & Intégration",
-            desc: "Codage modulaire en méthode agile avec sessions de démonstrations intermédiaires et tests automatisés."
-        },
-        {
-            phase: "PHASE_04",
-            title: "Recette & Déploiement Cloud",
-            desc: "Mise en production sécurisée, transfert intégral de la propriété du code et support d'exploitation."
-        }
-    ];
-
-    const faqs = [
-        {
-            id: "FAQ_01",
-            q: "Comment est calculé le tarif pour ce service ?",
-            a: "Chaque projet possédant un périmètre fonctionnel spécifique, le tarif est établi 'Sur Devis' après une brève étude de vos besoins. Vous recevez une proposition transparente et ajustée à votre budget sans coût caché."
-        },
-        {
-            id: "FAQ_02",
-            q: "Quel est le délai d'exécution type ?",
-            a: "Selon la complexité de l'application, les délais s'échelonnent généralement de 7 à 21 jours ouvrés. Un planning précis avec étapes de validation vous est remis avant le démarrage."
-        },
-        {
-            id: "FAQ_03",
-            q: "Suis-je propriétaire du code informatique à la livraison ?",
-            a: "Oui, à 100%. Dès le solde de la prestation réglé, l'intégralité du code source, du dépôt Git et des accès d'hébergement vous appartient sans restriction."
-        },
-        {
-            id: "FAQ_04",
-            q: "Quel accompagnement est prévu après le lancement ?",
-            a: "Chaque livraison inclut une période de garantie technique pour corriger tout dysfonctionnement. Des formules de maintenance régulière sont également disponibles."
-        }
-    ];
+    const { lang } = useLanguage() || { lang: 'fr' };
+    const en = lang === 'en';
+    const stack = service.tech_stack || [];
+    const message = en
+        ? `Hello Franck, I'm interested in your service "${service.title}".`
+        : `Bonjour Franck, je suis intéressé par votre offre « ${service.title} ».`;
 
     return (
         <BlueprintLayout>
-            <Head title={`${service.title} - Architectural Specification`} />
-            
-            {/* Top Blueprint CAD Status Bar */}
-            <div className="relative pt-28 pb-4 border-b border-gray-200 dark:border-gray-800 bg-white/70 dark:bg-blueprint-darkNight/70 backdrop-blur-md z-10 font-mono text-[11px]">
-                <div className="max-w-[90rem] mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap justify-between items-center gap-4">
-                    <Link 
-                        href="/services" 
-                        className="inline-flex items-center gap-2 text-gray-500 hover:text-blueprint-bluePrimary dark:hover:text-blueprint-cyan uppercase tracking-widest transition-colors font-bold"
-                    >
-                        <ArrowLeft className="w-3.5 h-3.5" />
-                        [RETURN_TO_SERVICES_INDEX]
-                    </Link>
-                    
-                    <div className="flex items-center gap-4 text-[10px] tracking-widest text-gray-400 uppercase">
-                        <span>REF_ID: <strong className="text-blueprint-bluePrimary dark:text-blueprint-cyan">{service.ref_id || service.slug.substring(0, 8).toUpperCase()}</strong></span>
-                        <span className="text-gray-300 dark:text-gray-700">|</span>
-                        <span>STATUS: <strong className="text-green-600 dark:text-green-400">READY_FOR_DEPLOYMENT</strong></span>
-                        <span className="text-gray-300 dark:text-gray-700">|</span>
-                        <span className="hidden sm:inline text-blueprint-bluePrimary dark:text-blueprint-cyan">SYS_CAD_V2.4</span>
+            <SEO
+                title={`${service.title} — Services de Mr Dim's`}
+                description={service.excerpt}
+                breadcrumbs={[
+                    { name: 'Services', path: '/services' },
+                    { name: service.title, path: `/services/${service.slug}` },
+                ]}
+            />
+
+            <MotionConfig reducedMotion="user">
+                {/* ── En-tête ── */}
+                <section className="pt-14 sm:pt-20 pb-12 sm:pb-16">
+                    <div className="bp-container">
+                        <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6, ease: EASE }}>
+                            <Link href="/services" className="group inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-widest text-neutral-500 hover:text-cyan-500 transition-colors">
+                                <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
+                                Services
+                            </Link>
+                        </motion.div>
+
+                        <h1 className={`mt-10 max-w-5xl font-black uppercase tracking-tighter leading-[0.92] text-neutral-900 dark:text-white ${service.title.length > 32 ? 'text-[clamp(2.25rem,5vw,4.25rem)]' : 'text-[clamp(2.75rem,8vw,6.5rem)]'}`}>
+                            <SplitReveal text={service.title} delay={0.1} stagger={0.02} />
+                        </h1>
+
+                        {service.audience && (
+                            <Reveal delay={0.3}>
+                                <p className="mt-8 font-mono text-xs font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">
+                                    {en ? 'For' : 'Pour'} : {service.audience}
+                                </p>
+                            </Reveal>
+                        )}
+
+                        {service.excerpt && (
+                            <Reveal delay={0.4}>
+                                <p className="mt-6 max-w-2xl text-lg text-neutral-600 dark:text-neutral-400">{service.excerpt}</p>
+                            </Reveal>
+                        )}
                     </div>
-                </div>
-            </div>
+                </section>
 
-            {/* Architectural Blueprint Hero Section */}
-            <section className="relative py-16 lg:py-20 z-10 border-b border-gray-200 dark:border-gray-800 bg-white/30 dark:bg-[#070B14]/40">
-                {/* Blueprint grid background lines */}
-                <div className="absolute inset-0 pointer-events-none opacity-20 dark:opacity-30 bg-[linear-gradient(to_right,#02529C15_1px,transparent_1px),linear-gradient(to_bottom,#02529C15_1px,transparent_1px)] dark:bg-[linear-gradient(to_right,#00F0FF15_1px,transparent_1px),linear-gradient(to_bottom,#00F0FF15_1px,transparent_1px)] bg-[size:24px_24px]"></div>
-
-                <div className="max-w-[90rem] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-                    <motion.div 
-                        initial="hidden"
-                        animate="visible"
-                        variants={staggerContainer}
-                        className="max-w-4xl"
-                    >
-                        <motion.div variants={fadeInUp} className="inline-flex items-center gap-2 font-mono text-[10px] tracking-widest uppercase text-white bg-blueprint-bluePrimary dark:bg-blueprint-cyan px-3 py-1 font-bold mb-6 rounded-none border border-blueprint-bluePrimary dark:border-blueprint-cyan">
-                            <Terminal className="w-3.5 h-3.5" />
-                            [MOD_SERVICE_SPECIFICATION]
-                        </motion.div>
-
-                        <motion.h1 
-                            variants={fadeInUp} 
-                            className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight uppercase mb-6 text-blueprint-textDark dark:text-white leading-[1.1] font-sans"
-                        >
-                            {service.title}
-                        </motion.h1>
-
-                        <motion.p 
-                            variants={fadeInUp} 
-                            className="text-lg sm:text-xl text-gray-600 dark:text-gray-300 font-mono leading-relaxed border-l-2 border-blueprint-bluePrimary dark:border-blueprint-cyan pl-6 py-1 mb-8"
-                        >
-                            {service.excerpt}
-                        </motion.p>
-
-                        <motion.div variants={fadeInUp} className="flex flex-wrap items-center gap-4 font-mono text-xs">
-                            <Link 
-                                href={`/contact?service=${encodeURIComponent(service.title)}`}
-                                className="inline-flex items-center gap-3 px-7 py-4 bg-blueprint-bluePrimary dark:bg-blueprint-cyan text-white dark:text-gray-900 font-bold uppercase tracking-widest rounded-none shadow-md hover:opacity-90 transition-all border border-blueprint-bluePrimary dark:border-blueprint-cyan"
-                            >
-                                <MessageSquare className="w-4 h-4" />
-                                DEMANDER UN DEVIS GRATUIT
-                            </Link>
-
-                            <Link 
-                                href="/packs" 
-                                className="inline-flex items-center gap-2 px-6 py-4 bg-white dark:bg-[#0B0F19] text-blueprint-textDark dark:text-gray-200 hover:text-blueprint-bluePrimary dark:hover:text-blueprint-cyan border border-gray-300 dark:border-gray-700 font-bold uppercase tracking-widest rounded-none transition-all"
-                            >
-                                ESTIMER SUR L'ESTIMATEUR
-                                <ArrowRight className="w-4 h-4" />
-                            </Link>
-                        </motion.div>
-                    </motion.div>
-                </div>
-            </section>
-
-            {/* Main Content Blueprint Grid */}
-            <article className="relative py-16 z-10">
-                <div className="max-w-[90rem] mx-auto px-4 sm:px-6 lg:px-8">
-                    <motion.div 
-                        initial="hidden"
-                        whileInView="visible"
-                        viewport={{ once: true, margin: "-50px" }}
-                        variants={staggerContainer}
-                        className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16"
-                    >
-                        {/* Left Main Content Column */}
-                        <div className="lg:col-span-8 space-y-16">
-                            
-                            {/* Technical Specifications Box */}
-                            <motion.div variants={fadeInUp} className="border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#0B0F19] p-8 sm:p-10 relative rounded-none shadow-sm">
-                                {/* Blueprint Corner Crosshairs */}
-                                <div className="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-blueprint-bluePrimary dark:border-blueprint-cyan"></div>
-                                <div className="absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 border-blueprint-bluePrimary dark:border-blueprint-cyan"></div>
-                                <div className="absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 border-blueprint-bluePrimary dark:border-blueprint-cyan"></div>
-                                <div className="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-blueprint-bluePrimary dark:border-blueprint-cyan"></div>
-
-                                <h2 className="text-xs font-mono tracking-widest text-blueprint-bluePrimary dark:text-blueprint-cyan uppercase mb-6 flex items-center gap-2 border-b border-gray-200 dark:border-gray-800 pb-4 font-bold">
-                                    <FileText className="w-4 h-4" />
-                                    // ARCHITECTURAL_DESCRIPTION & SPECIFICATIONS
-                                </h2>
-
-                                <div className="prose prose-lg dark:prose-invert max-w-none font-sans text-gray-700 dark:text-gray-300 leading-relaxed space-y-4">
-                                    {service.description_markdown ? (
-                                        <div 
-                                            className="space-y-4 [&_h3]:text-xl [&_h3]:font-bold [&_h3]:font-mono [&_h3]:uppercase [&_h3]:text-blueprint-textDark [&_h3]:dark:text-white [&_h3]:mt-6 [&_h3]:mb-3 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-2 [&_li]:text-gray-600 [&_li]:dark:text-gray-300 [&_li]:font-sans"
-                                            dangerouslySetInnerHTML={{ __html: service.description_markdown }} 
-                                        />
-                                    ) : (
-                                        <p className="text-gray-500 font-mono text-sm uppercase">
-                                            Spécifications techniques ajustées lors de l'étude de votre projet.
-                                        </p>
-                                    )}
-                                </div>
-                            </motion.div>
-
-                            {/* Key Deliverables Grid with CAD Cards */}
-                            <motion.div variants={fadeInUp} className="space-y-6">
-                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gray-200 dark:border-gray-800 pb-4 font-mono">
-                                    <h2 className="text-xl font-bold uppercase tracking-widest text-blueprint-textDark dark:text-white flex items-center gap-2">
-                                        <Crosshair className="w-5 h-5 text-blueprint-bluePrimary dark:text-blueprint-cyan" />
-                                        LIVRABLES & FONCTIONNALITÉS INCLUSES
-                                    </h2>
-                                    <span className="text-xs text-blueprint-bluePrimary dark:text-blueprint-cyan font-bold tracking-widest">
-                                        [SPEC_QUALITÉ_VERIFIÉE]
+                {/* ── Contenu + fiche ── */}
+                <section className="pb-20 sm:pb-28 border-b border-neutral-200/80 dark:border-neutral-800/80">
+                    <div className="bp-container grid lg:grid-cols-12 gap-14">
+                        <aside className="lg:col-span-4 lg:order-2">
+                            <div className="lg:sticky lg:top-28 space-y-8">
+                                <Reveal y={14} className="border border-neutral-200 dark:border-neutral-800 p-6 sm:p-7">
+                                    <span className="block font-mono text-[10px] font-bold uppercase tracking-widest text-neutral-400">
+                                        {en ? 'Price' : 'Tarif'}
                                     </span>
-                                </div>
-
-                                <div className="grid sm:grid-cols-2 gap-6">
-                                    {deliverables.map((item, idx) => {
-                                        const IconComp = item.icon;
-                                        return (
-                                            <div 
-                                                key={idx}
-                                                className="border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#0B0F19] p-6 relative rounded-none transition-colors hover:border-blueprint-bluePrimary dark:hover:border-blueprint-cyan flex flex-col justify-between"
-                                            >
-                                                {/* Corner Accent */}
-                                                <div className="absolute top-0 right-0 w-2 h-2 border-t border-r border-blueprint-bluePrimary dark:border-blueprint-cyan"></div>
-                                                
-                                                <div>
-                                                    <div className="flex items-center justify-between mb-4 border-b border-gray-100 dark:border-gray-800 pb-3">
-                                                        <div className="w-8 h-8 rounded-none bg-blueprint-bluePrimary/10 dark:bg-blueprint-cyan/10 text-blueprint-bluePrimary dark:text-blueprint-cyan flex items-center justify-center border border-blueprint-bluePrimary/20 dark:border-blueprint-cyan/20">
-                                                            <IconComp className="w-4 h-4" />
-                                                        </div>
-                                                        <span className="font-mono text-[10px] font-bold text-gray-400 tracking-widest">
-                                                            {item.code}
-                                                        </span>
-                                                    </div>
-
-                                                    <h3 className="font-bold font-sans text-base text-blueprint-textDark dark:text-white mb-2 uppercase tracking-tight">
-                                                        {item.title}
-                                                    </h3>
-                                                    <p className="text-xs text-gray-600 dark:text-gray-400 leading-relaxed font-sans">
-                                                        {item.desc}
-                                                    </p>
-                                                </div>
-
-                                                <div className="mt-4 pt-3 border-t border-dashed border-gray-200 dark:border-gray-800 flex items-center gap-1.5 text-[10px] font-mono font-bold text-green-600 dark:text-green-400 uppercase tracking-widest">
-                                                    <CheckCircle2 className="w-3.5 h-3.5" />
-                                                    SPÉCIFICATION_VALIDE
-                                                </div>
-                                            </div>
-                                        );
-                                    })}
-                                </div>
-                            </motion.div>
-
-                            {/* Architectural Engineering Workflow */}
-                            <motion.div variants={fadeInUp} className="border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#0B0F19] p-8 sm:p-10 relative rounded-none shadow-sm">
-                                {/* Corner Reticles */}
-                                <div className="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-blueprint-bluePrimary dark:border-blueprint-cyan"></div>
-                                <div className="absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 border-blueprint-bluePrimary dark:border-blueprint-cyan"></div>
-
-                                <h2 className="text-xs font-mono tracking-widest text-blueprint-bluePrimary dark:text-blueprint-cyan uppercase mb-8 border-b border-gray-200 dark:border-gray-800 pb-4 font-bold flex items-center gap-2">
-                                    <Clock className="w-4 h-4" />
-                                    // ARCHITECTURAL_WORKFLOW & PHASES [01-04]
-                                </h2>
-
-                                <div className="grid sm:grid-cols-2 gap-8 font-mono">
-                                    {processSteps.map((step, idx) => (
-                                        <div key={idx} className="relative pl-10 border-l-2 border-blueprint-bluePrimary/30 dark:border-blueprint-cyan/30 py-1">
-                                            <div className="absolute -left-[9px] top-1.5 w-4 h-4 bg-white dark:bg-[#0B0F19] border-2 border-blueprint-bluePrimary dark:border-blueprint-cyan flex items-center justify-center">
-                                                <div className="w-1.5 h-1.5 bg-blueprint-bluePrimary dark:bg-blueprint-cyan"></div>
-                                            </div>
-                                            <div className="text-[10px] font-bold text-blueprint-bluePrimary dark:text-blueprint-cyan tracking-widest mb-1">
-                                                [{step.phase}]
-                                            </div>
-                                            <h3 className="font-bold text-sm text-blueprint-textDark dark:text-white uppercase mb-1">
-                                                {step.title}
-                                            </h3>
-                                            <p className="text-xs text-gray-600 dark:text-gray-400 font-sans leading-relaxed">
-                                                {step.desc}
-                                            </p>
-                                        </div>
-                                    ))}
-                                </div>
-                            </motion.div>
-
-                            {/* Interactive Architectural FAQ */}
-                            <motion.div variants={fadeInUp} className="space-y-6">
-                                <div className="border-b border-gray-200 dark:border-gray-800 pb-4 font-mono">
-                                    <h2 className="text-xl font-bold uppercase tracking-widest text-blueprint-textDark dark:text-white flex items-center gap-2">
-                                        <HelpCircle className="w-5 h-5 text-blueprint-bluePrimary dark:text-blueprint-cyan" />
-                                        QUESTIONS & CLARIFICATIONS TECHNIQUES
-                                    </h2>
-                                </div>
-
-                                <div className="space-y-3">
-                                    {faqs.map((faq, idx) => {
-                                        const isOpen = openFaqIndex === idx;
-                                        return (
-                                            <div 
-                                                key={idx}
-                                                className="border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#0B0F19] rounded-none overflow-hidden transition-colors"
-                                            >
-                                                <button
-                                                    onClick={() => setOpenFaqIndex(isOpen ? -1 : idx)}
-                                                    className="w-full px-6 py-4 text-left flex justify-between items-center gap-4 hover:bg-gray-50 dark:hover:bg-gray-800/40 transition-colors font-mono"
-                                                >
-                                                    <span className="font-bold text-blueprint-textDark dark:text-white text-xs sm:text-sm uppercase tracking-wider flex items-center gap-2">
-                                                        <span className="text-blueprint-bluePrimary dark:text-blueprint-cyan">[{faq.id}]</span>
-                                                        {faq.q}
-                                                    </span>
-                                                    <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform duration-300 ${isOpen ? 'rotate-180 text-blueprint-bluePrimary dark:text-blueprint-cyan' : ''}`} />
-                                                </button>
-
-                                                <AnimatePresence>
-                                                    {isOpen && (
-                                                        <motion.div
-                                                            initial={{ height: 0, opacity: 0 }}
-                                                            animate={{ height: "auto", opacity: 1 }}
-                                                            exit={{ height: 0, opacity: 0 }}
-                                                            transition={{ duration: 0.25 }}
-                                                            className="overflow-hidden"
-                                                        >
-                                                            <div className="px-6 pb-5 pt-2 text-xs sm:text-sm text-gray-600 dark:text-gray-300 font-sans leading-relaxed border-t border-gray-100 dark:border-gray-800/80">
-                                                                {faq.a}
-                                                            </div>
-                                                        </motion.div>
-                                                    )}
-                                                </AnimatePresence>
-                                            </div>
-                                        );
-                                    })}
-                                </div>
-                            </motion.div>
-
-                        </div>
-
-                        {/* Right Sidebar Specs Column */}
-                        <div className="lg:col-span-4 space-y-8 font-mono">
-                            
-                            {/* Quotation CAD Card */}
-                            <motion.div variants={fadeInUp} className="border-2 border-blueprint-bluePrimary dark:border-blueprint-cyan bg-blueprint-bluePrimary/5 dark:bg-blueprint-cyan/5 p-8 relative rounded-none shadow-md">
-                                {/* Corner Reticles */}
-                                <div className="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-blueprint-bluePrimary dark:border-blueprint-cyan"></div>
-                                <div className="absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 border-blueprint-bluePrimary dark:border-blueprint-cyan"></div>
-                                <div className="absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 border-blueprint-bluePrimary dark:border-blueprint-cyan"></div>
-                                <div className="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-blueprint-bluePrimary dark:border-blueprint-cyan"></div>
-
-                                <div className="text-[10px] font-bold tracking-widest text-blueprint-bluePrimary dark:text-blueprint-cyan uppercase mb-2">
-                                    // ESTIMATION & TARIFICATION
-                                </div>
-
-                                <div className="text-3xl font-extrabold text-blueprint-textDark dark:text-white mb-2 uppercase tracking-tight font-sans">
-                                    SUR DEVIS
-                                </div>
-
-                                <p className="text-xs text-gray-600 dark:text-gray-400 mb-6 leading-relaxed font-sans">
-                                    Tarif calculé sur-mesure d'après votre cahier des charges et la complexité des modules.
-                                </p>
-
-                                <Link 
-                                    href={`/contact?service=${encodeURIComponent(service.title)}`}
-                                    className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-blueprint-bluePrimary dark:bg-blueprint-cyan text-white dark:text-gray-900 font-bold text-xs tracking-widest uppercase rounded-none hover:opacity-90 transition-opacity shadow-md mb-3 border border-blueprint-bluePrimary dark:border-blueprint-cyan"
-                                >
-                                    <span>OBTENIR UN DEVIS GRATUIT</span>
-                                    <ArrowRight className="w-4 h-4" />
-                                </Link>
-
-                                <div className="text-center pt-2">
-                                    <span className="text-[10px] text-gray-400 uppercase tracking-widest">
-                                        ⚡ RÉPONSE SOUS 24H GARANTIE
+                                    <span className="mt-2 block text-2xl font-black tracking-tight leading-tight text-neutral-900 dark:text-white tabular-nums">
+                                        {formatPrice(service, en)}
                                     </span>
-                                </div>
-                            </motion.div>
+                                    <p className="mt-3 text-sm text-neutral-500 dark:text-neutral-400">
+                                        {isOnQuote(service)
+                                            ? (en ? 'Priced on quote, depending on scope, after a free 20-minute call.' : 'Prix établi sur devis selon le périmètre, après un échange offert de 20 minutes.')
+                                            : (en ? 'Final price set by quote, after a free 20-minute call.' : 'Prix final fixé sur devis, après un échange offert de 20 minutes.')}
+                                    </p>
 
-                            {/* Tech Stack Blueprint Card */}
-                            <motion.div variants={fadeInUp} className="border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#0B0F19] p-8 relative rounded-none shadow-sm">
-                                {/* Corner Accents */}
-                                <div className="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-blueprint-bluePrimary dark:border-blueprint-cyan"></div>
-                                <div className="absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 border-blueprint-bluePrimary dark:border-blueprint-cyan"></div>
+                                    <div className="mt-6 flex flex-col gap-2.5">
+                                        <Magnetic className="w-full">
+                                            <a
+                                                href={WHATSAPP(message)}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="group relative flex w-full items-center justify-center gap-2 px-5 py-4 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-mono text-xs font-bold uppercase tracking-wider overflow-hidden"
+                                            >
+                                                <span className="absolute inset-0 bg-cyan-500 translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]" />
+                                                <MessageCircle className="relative h-4 w-4" />
+                                                <span className="relative">{en ? 'Discuss on WhatsApp' : 'En parler sur WhatsApp'}</span>
+                                            </a>
+                                        </Magnetic>
+                                        <Link
+                                            href="/contact"
+                                            className="flex items-center justify-center gap-2 px-5 py-4 border border-neutral-300 dark:border-neutral-700 font-mono text-xs font-bold uppercase tracking-wider text-neutral-900 dark:text-white transition-colors hover:border-cyan-500 hover:text-cyan-600 dark:hover:text-cyan-400"
+                                        >
+                                            {en ? 'Contact form' : 'Formulaire de contact'}
+                                            <ArrowUpRight className="h-4 w-4" />
+                                        </Link>
+                                    </div>
+                                </Reveal>
 
-                                <h3 className="text-xs tracking-widest text-gray-400 uppercase mb-6 border-b border-gray-200 dark:border-gray-800 pb-4 font-bold flex items-center gap-2">
-                                    <Cpu className="w-4 h-4 text-blueprint-bluePrimary dark:text-blueprint-cyan" />
-                                    // SPÉCIFICATIONS_STACK
-                                </h3>
-
-                                <div className="space-y-6 text-xs uppercase">
-                                    <div>
-                                        <div className="text-[10px] tracking-widest text-gray-500 mb-2 font-bold">STACK RECOMMANDÉE</div>
-                                        <div className="flex flex-wrap gap-2">
-                                            {techStack.length > 0 ? techStack.map(tech => (
-                                                <span key={tech} className="px-2.5 py-1 bg-gray-100 dark:bg-gray-800 text-blueprint-textDark dark:text-gray-200 border border-gray-300 dark:border-gray-700 text-[11px] font-bold">
-                                                    [{tech}]
+                                {stack.length > 0 && (
+                                    <Reveal delay={0.15} y={14}>
+                                        <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-neutral-400 mb-3">Stack</p>
+                                        <div className="flex flex-wrap gap-1.5">
+                                            {stack.map((tech) => (
+                                                <span key={tech} translate="no" className="notranslate px-2.5 py-1 font-mono text-[11px] font-bold uppercase border border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300">
+                                                    {tech}
                                                 </span>
-                                            )) : (
-                                                <span className="text-gray-400">[SUR_MESURE]</span>
-                                            )}
+                                            ))}
                                         </div>
-                                    </div>
-                                    
-                                    <div className="pt-4 border-t border-gray-200 dark:border-gray-800/80 space-y-3 text-[11px]">
-                                        <div className="flex justify-between items-center">
-                                            <span className="text-gray-500 text-[10px]">TYPE_ARCHITECTURE</span>
-                                            <span className="font-bold text-blueprint-textDark dark:text-white">FULL-STACK / API</span>
-                                        </div>
-                                        <div className="flex justify-between items-center">
-                                            <span className="text-gray-500 text-[10px]">PROPRIÉTÉ_CODE</span>
-                                            <span className="font-bold text-blueprint-textDark dark:text-white">100% EXCLUSIVE</span>
-                                        </div>
-                                        <div className="flex justify-between items-center">
-                                            <span className="text-gray-500 text-[10px]">SUPPORT_INCLUS</span>
-                                            <span className="font-bold text-green-600 dark:text-green-400">OUI (GARANTIE)</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </motion.div>
+                                    </Reveal>
+                                )}
 
-                            {/* Direct Action Card */}
-                            <motion.div variants={fadeInUp} className="border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#0B0F19] p-8 relative rounded-none text-xs space-y-4">
-                                <div className="font-bold text-blueprint-textDark dark:text-white text-sm uppercase">
-                                    // QUESTION_TECHNIQUE ?
-                                </div>
-                                <p className="text-gray-600 dark:text-gray-400 font-sans text-xs leading-relaxed">
-                                    Une interrogation spécifique avant de lancer votre cahier des charges ?
-                                </p>
-                                <Link 
-                                    href="/contact"
-                                    className="inline-flex items-center gap-2 text-blueprint-bluePrimary dark:text-blueprint-cyan font-bold hover:underline uppercase tracking-wider"
-                                >
-                                    INITIER UNE DISCUSSION →
-                                </Link>
-                            </motion.div>
-
-                        </div>
-                    </motion.div>
-                </div>
-            </article>
-
-            {/* Other Services Section in Blueprint Style */}
-            {otherServices.length > 0 && (
-                <section className="py-20 relative z-10 border-t border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-blueprint-darkNight/50 font-mono">
-                    <div className="max-w-[90rem] mx-auto px-4 sm:px-6 lg:px-8">
-                        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 mb-12 border-b border-gray-200 dark:border-gray-800 pb-4">
-                            <div>
-                                <div className="text-xs font-bold text-blueprint-bluePrimary dark:text-blueprint-cyan tracking-widest uppercase mb-1">
-                                    [CATALOGUE_MODULES]
-                                </div>
-                                <h2 className="text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-blueprint-textDark dark:text-white font-sans">
-                                    Autres Services d'Ingénierie
-                                </h2>
+                                <Reveal delay={0.25} y={14}>
+                                    <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-neutral-400 mb-3">{en ? 'Terms' : 'Conditions'}</p>
+                                    <ul className="space-y-2 text-sm text-neutral-600 dark:text-neutral-400">
+                                        {CONDITIONS.map((c) => (
+                                            <li key={c.fr.title} className="flex gap-2.5">
+                                                <span className="mt-2 h-1 w-1 shrink-0 bg-cyan-500" />
+                                                <span>{c[en ? 'en' : 'fr'].text}</span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </Reveal>
                             </div>
-                            <Link 
-                                href="/services" 
-                                className="text-xs font-bold text-blueprint-bluePrimary dark:text-blueprint-cyan hover:underline flex items-center gap-1 uppercase"
-                            >
-                                VOIR TOUS LES SERVICES <ArrowRight className="w-3.5 h-3.5" />
-                            </Link>
-                        </div>
+                        </aside>
 
-                        <div className="grid md:grid-cols-3 gap-8">
-                            {otherServices.map((item) => (
-                                <div 
-                                    key={item.id} 
-                                    className="border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#0B0F19] p-6 relative rounded-none flex flex-col justify-between hover:border-blueprint-bluePrimary dark:hover:border-blueprint-cyan transition-colors"
-                                >
-                                    <div className="absolute top-0 right-0 w-2 h-2 border-t border-r border-blueprint-bluePrimary dark:border-blueprint-cyan"></div>
-                                    
-                                    <div>
-                                        <div className="text-[10px] text-blueprint-bluePrimary dark:text-blueprint-cyan font-bold mb-2">
-                                            REF: {item.ref_id}
-                                        </div>
-                                        <h3 className="font-bold font-sans text-base mb-2 text-blueprint-textDark dark:text-white uppercase line-clamp-2">
-                                            {item.title}
-                                        </h3>
-                                        <p className="text-xs text-gray-600 dark:text-gray-400 font-sans line-clamp-3 mb-6 leading-relaxed">
-                                            {item.excerpt}
-                                        </p>
-                                    </div>
+                        <div className="lg:col-span-8 lg:order-1">
+                            <Reveal>
+                                <Markdown>{service.description_markdown}</Markdown>
+                            </Reveal>
 
-                                    <Link 
-                                        href={`/services/${item.slug}`}
-                                        className="text-xs font-bold text-blueprint-bluePrimary dark:text-blueprint-cyan hover:underline inline-flex items-center gap-1 uppercase"
-                                    >
-                                        SPÉCIFICATION DU SERVICE <ExternalLink className="w-3.5 h-3.5" />
-                                    </Link>
+                            {/* Méthode */}
+                            <div className="mt-16">
+                                <div className="mb-8 flex items-center gap-3 font-mono text-xs font-bold uppercase tracking-widest text-cyan-600 dark:text-cyan-400">
+                                    <span className="h-px w-12 bg-cyan-500" />
+                                    {en ? 'How it goes' : 'Comment ça se passe'}
                                 </div>
-                            ))}
+                                <ol className="border-t border-neutral-200 dark:border-neutral-800">
+                                    {PROCESS.map((step, i) => (
+                                        <Reveal as="li" key={step.fr.title} delay={i * 0.06} y={14} className="grid grid-cols-[2.5rem_1fr] gap-4 py-6 border-b border-neutral-200 dark:border-neutral-800 sm:grid-cols-[3rem_14rem_1fr] sm:items-baseline">
+                                            <span className="font-mono text-xs font-bold text-cyan-600 dark:text-cyan-400">{String(i + 1).padStart(2, '0')}</span>
+                                            <h3 className="font-black uppercase tracking-tight text-neutral-900 dark:text-white">{step[en ? 'en' : 'fr'].title}</h3>
+                                            <p className="col-start-2 sm:col-start-3 text-sm text-neutral-600 dark:text-neutral-400">{step[en ? 'en' : 'fr'].text}</p>
+                                        </Reveal>
+                                    ))}
+                                </ol>
+                            </div>
                         </div>
                     </div>
                 </section>
-            )}
 
-            {/* Bottom Blueprint High-Impact Action Banner */}
-            <section className="py-20 relative z-10 bg-blueprint-bluePrimary dark:bg-[#060911] text-white border-t border-blueprint-bluePrimary dark:border-blueprint-cyan">
-                {/* CAD Grid Overlay */}
-                <div className="absolute inset-0 pointer-events-none opacity-10 bg-[linear-gradient(to_right,#ffffff20_1px,transparent_1px),linear-gradient(to_bottom,#ffffff20_1px,transparent_1px)] bg-[size:20px_20px]"></div>
-
-                <div className="max-w-[90rem] mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10 font-mono">
-                    <div className="text-xs font-bold tracking-widest uppercase text-blue-200 dark:text-blueprint-cyan mb-3">
-                        // INITIALIZE_PROJECT_SPECIFICATION
-                    </div>
-                    <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold uppercase tracking-tight mb-6 font-sans">
-                        Prêt à concrétiser votre produit digital ?
-                    </h2>
-                    <p className="text-sm sm:text-base text-blue-100 dark:text-gray-400 max-w-2xl mx-auto font-sans leading-relaxed mb-10">
-                        Discutons de votre vision, définissons l'architecture technique sur-mesure et obtenez une proposition complète sous 24 heures.
-                    </p>
-                    <div className="flex flex-wrap justify-center gap-4 text-xs">
-                        <Link 
-                            href={`/contact?service=${encodeURIComponent(service.title)}`}
-                            className="px-8 py-4 bg-white text-blueprint-bluePrimary font-extrabold uppercase tracking-widest rounded-none shadow-xl hover:bg-gray-100 transition-colors border border-white"
-                        >
-                            DÉMARRER MON DEVIS SUR-MESURE
-                        </Link>
-                    </div>
-                </div>
-            </section>
-
+                {/* ── Autres offres ── */}
+                {otherServices.length > 0 && (
+                    <section className="bp-section">
+                        <div className="bp-container">
+                            <div className="bp-section-head flex items-end justify-between gap-6">
+                                <div className="flex items-center gap-3 font-mono text-xs font-bold uppercase tracking-widest text-cyan-600 dark:text-cyan-400">
+                                    <span className="h-px w-12 bg-cyan-500" />
+                                    {en ? 'Other services' : 'Autres offres'}
+                                </div>
+                                <Link href="/services" className="group inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">
+                                    {en ? 'All services' : 'Toutes les offres'}
+                                    <ArrowUpRight className="w-4 h-4 group-hover:rotate-45 transition-transform duration-300" />
+                                </Link>
+                            </div>
+                            <ul className="grid gap-px bg-neutral-200 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-800 md:grid-cols-3">
+                                {otherServices.map((other, i) => (
+                                    <Reveal as="li" key={other.id} delay={i * 0.08} className="bg-white dark:bg-[#0A0E17]">
+                                        <Link href={`/services/${other.slug}`} className="group flex h-full flex-col justify-between gap-8 p-7 sm:p-8">
+                                            <h3 className="text-lg font-black uppercase tracking-tight leading-tight text-neutral-900 dark:text-white transition-colors group-hover:text-cyan-600 dark:group-hover:text-cyan-400">
+                                                {other.title}
+                                            </h3>
+                                            <div className="flex items-end justify-between gap-4">
+                                                <span>
+                                                    <span className="block font-mono text-[10px] font-bold uppercase tracking-widest text-neutral-400">{en ? 'Price' : 'Tarif'}</span>
+                                                    <span className="mt-1 block font-black text-neutral-900 dark:text-white tabular-nums">{formatPrice(other, en)}</span>
+                                                </span>
+                                                <ArrowUpRight className="h-5 w-5 text-neutral-400 transition-all duration-500 group-hover:rotate-45 group-hover:text-cyan-500" />
+                                            </div>
+                                        </Link>
+                                    </Reveal>
+                                ))}
+                            </ul>
+                        </div>
+                    </section>
+                )}
+            </MotionConfig>
         </BlueprintLayout>
     );
 }

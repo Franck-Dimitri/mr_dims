@@ -28,11 +28,18 @@ use App\Http\Controllers\Admin\PrivateProductController as AdminPrivateProductCo
 Route::get('/sitemap.xml', function () {
     $projects = \App\Models\Project::orderBy('updated_at', 'desc')->get();
     $blogs = \App\Models\Blog::where('status', 'published')->orderBy('published_at', 'desc')->get();
+    $services = \App\Models\Service::where('is_active', true)->orderBy('position')->get();
     return response()->view('sitemap', [
         'projects' => $projects,
         'blogs' => $blogs,
+        'services' => $services,
     ])->header('Content-Type', 'text/xml');
 });
+
+// Fiches pour les assistants IA (llmstxt.org), générées depuis la base
+Route::get('/llms.txt', [\App\Http\Controllers\LlmsController::class, 'index'])->name('llms');
+Route::get('/llms-full.txt', [\App\Http\Controllers\LlmsController::class, 'full'])->name('llms.full');
+Route::redirect('/llm.txt', '/llms.txt', 301);
 
 // CV Tracking Endpoint
 Route::post('/api/cv/track', [CvAnalyticsController::class, 'track'])->name('cv.track');
@@ -42,7 +49,10 @@ Route::middleware('track.activity')->group(function () {
     Route::get('/about', function () { return Inertia::render('About'); })->name('about');
     Route::get('/projects', [ProjectController::class, 'index'])->name('projects.index');
     Route::get('/projects/{slug}', [ProjectController::class, 'show'])->name('projects.show');
-    Route::get('/packs', function () { return Inertia::render('Packs'); })->name('packs');
+    Route::get('/services', [ServiceController::class, 'index'])->name('services.index');
+    Route::get('/services/{slug}', [ServiceController::class, 'show'])->name('services.show');
+    // Ancienne page des packs : remplacée par les services
+    Route::redirect('/packs', '/services', 301)->name('packs');
     Route::get('/contact', function () { return Inertia::render('Contact'); })->name('contact');
     Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:5,1')->name('contact.store');
     Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');

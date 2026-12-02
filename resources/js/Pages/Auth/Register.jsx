@@ -1,5 +1,6 @@
 import GuestLayout from '@/Layouts/GuestLayout';
-import { Head, Link, useForm } from '@inertiajs/react';
+import SEO from '@/Components/SEO';
+import { Link, useForm } from '@inertiajs/react';
 
 export default function Register() {
     const { data, setData, post, processing, errors, reset } = useForm({
@@ -19,7 +20,11 @@ export default function Register() {
 
     return (
         <GuestLayout title="NOUVELLE AUTORISATION" subtitle="Création d'un profil système">
-            <Head title="Register" />
+            <SEO
+                title="Création d'un compte administrateur"
+                description="Création d'un compte pour l'espace d'administration du portfolio de Mr Dim's (Franck Dimitri)."
+                noIndex
+            />
 
             <form onSubmit={submit} className="space-y-4">
                 <div>
@@ -32,7 +37,7 @@ export default function Register() {
                         value={data.name}
                         className="w-full bg-[#111827] border border-gray-700 text-white text-sm focus:ring-0 focus:border-[#22D3EE] rounded-sm px-4 py-2.5 transition-colors"
                         autoComplete="name"
-                        isFocused={true}
+                        autoFocus
                         onChange={(e) => setData('name', e.target.value)}
                         required
                     />

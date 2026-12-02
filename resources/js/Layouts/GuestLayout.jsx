@@ -41,9 +41,9 @@ export default function GuestLayout({ children, title, subtitle }) {
                             </svg>
                         </div>
                     </Link>
-                    <h2 className="text-xl font-bold uppercase tracking-widest text-white text-center">
+                    <h1 className="text-xl font-bold uppercase tracking-widest text-white text-center">
                         {title || "PORTAIL SÉCURISÉ"}
-                    </h2>
+                    </h1>
                     <p className="text-[10px] font-mono text-gray-500 mt-2 uppercase tracking-widest text-center">
                         {subtitle || "IDENTIFICATION REQUISE"}
                     </p>
@@ -55,7 +55,7 @@ export default function GuestLayout({ children, title, subtitle }) {
 
             {/* Footer text */}
             <div className="mt-8 text-[10px] font-mono text-gray-600 uppercase tracking-widest relative z-10 flex items-center gap-2">
-                <span className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></span>
+                <span className="w-1.5 h-1.5 bg-cyan-500 rounded-full animate-pulse"></span>
                 SYS_CTRL v1.0.0 // EN LIGNE
             </div>
         </div>

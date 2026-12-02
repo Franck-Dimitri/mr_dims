@@ -25,7 +25,7 @@ export default function FloatingWhatsApp() {
                         <span className="absolute -top-1 -left-1 text-[8px] font-mono font-bold text-cyan-500">+</span>
                         <span className="absolute -top-1 -right-1 text-[8px] font-mono font-bold text-cyan-500">+</span>
                         <div className="flex items-center gap-2 font-bold font-mono uppercase tracking-wider text-[11px]">
-                            <span className="w-1.5 h-1.5 rounded-none bg-emerald-500 animate-pulse"></span>
+                            <span className="w-1.5 h-1.5 rounded-none bg-cyan-500 animate-pulse"></span>
                             <span>DISCUTER DE VOTRE PROJET</span>
                         </div>
                         <span className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5 font-sans">
@@ -46,7 +46,7 @@ export default function FloatingWhatsApp() {
                 onBlur={() => setIsHovered(false)}
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
-                className="relative group flex items-center justify-center w-12 h-12 rounded-none bg-[#25D366] hover:bg-[#20ba59] text-white shadow-lg shadow-emerald-950/20 transition-all duration-300 border border-emerald-400 focus:outline-none"
+                className="relative group flex items-center justify-center w-12 h-12 rounded-none bg-blueprint-bluePrimary hover:bg-cyan-500 text-white shadow-lg shadow-blue-950/20 transition-all duration-300 border border-cyan-400 focus:outline-none"
                 aria-label="Ouvrir la conversation WhatsApp avec Mr Dim's Dev"
             >
                 {/* Coins carrés avec + */}
@@ -58,7 +58,7 @@ export default function FloatingWhatsApp() {
                 {/* Voyant d'activité carré */}
                 <span className="absolute -top-1 -right-1 flex h-2.5 w-2.5">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-none bg-white opacity-70"></span>
-                    <span className="relative inline-flex rounded-none h-2.5 w-2.5 bg-emerald-200"></span>
+                    <span className="relative inline-flex rounded-none h-2.5 w-2.5 bg-cyan-200"></span>
                 </span>
 
                 {/* Icône officielle WhatsApp */}
