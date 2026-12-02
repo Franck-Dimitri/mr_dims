@@ -7,7 +7,8 @@ import { AUTO_LANGS, NATIVE_LANGS, clearAutoLang, getAutoLang, setAutoLang } fro
 const EASE = [0.22, 1, 0.36, 1];
 
 // Sélecteur de langue discret : FR/EN natifs, autres langues via Google Translate
-export default function LanguageSwitcher() {
+// versLeHaut : la liste s'ouvre au-dessus (menu de la barre rangée en bas de l'écran)
+export default function LanguageSwitcher({ versLeHaut = false }) {
     const { lang, changeLanguage } = useLanguage() || { lang: 'fr', changeLanguage: () => {} };
     const [open, setOpen] = useState(false);
     const [autoLang, setAuto] = useState(null);
@@ -53,7 +54,7 @@ export default function LanguageSwitcher() {
         >
             <button
                 onClick={() => onPick(l.code)}
-                className={`group w-full flex items-center justify-between gap-3 px-3 py-2 rounded-xl text-sm transition-colors ${
+                className={`group w-full flex items-center justify-between gap-3 px-3 py-2 rounded-none text-sm transition-colors ${
                     current === l.code
                         ? 'text-neutral-900 dark:text-white bg-neutral-900/[0.05] dark:bg-white/[0.07]'
                         : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-900/[0.04] dark:hover:bg-white/[0.05]'
@@ -77,7 +78,7 @@ export default function LanguageSwitcher() {
                 aria-haspopup="listbox"
                 aria-expanded={open}
                 aria-label="Langue"
-                className={`h-9 flex items-center gap-1 px-2.5 rounded-full text-[11px] font-bold uppercase transition-colors ${
+                className={`h-9 flex items-center gap-1 px-2.5 rounded-none text-[11px] font-bold uppercase transition-colors ${
                     open
                         ? 'text-neutral-900 dark:text-white bg-neutral-900/[0.06] dark:bg-white/10'
                         : 'text-neutral-500 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-900/[0.06] dark:hover:bg-white/10'
@@ -104,7 +105,7 @@ export default function LanguageSwitcher() {
                 {open && (
                     <motion.div
                         role="listbox"
-                        className="absolute right-0 top-full mt-3 w-60 p-2 rounded-2xl border border-neutral-200/80 dark:border-white/10 bg-white/95 dark:bg-[#0A0D13]/95 backdrop-blur-xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.35)] origin-top-right"
+                        className={`absolute w-60 p-2 ${versLeHaut ? 'left-0 bottom-full mb-3 origin-bottom-left' : 'right-0 top-full mt-3 origin-top-right'} rounded-none border border-neutral-200/80 dark:border-white/10 bg-white/95 dark:bg-[#0A0D13]/95 backdrop-blur-xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.35)]`}
                         initial={{ opacity: 0, scale: 0.92, y: -8 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.95, y: -6, transition: { duration: 0.15 } }}
