@@ -1,0 +1,25 @@
+/* Pied de page : « MR DIM'S » géant animé + fond de code incliné (MarqueGeante.jsx, FondCodePied.jsx) */
+
+/* MR DIM'S : presque toute la largeur ; lettres qui montent au scroll (--p) et vague au survol (--l) */
+.marque-geante-anim{position:relative;z-index:1;display:flex;justify-content:center;margin:0;padding:.06em 0 0;overflow:hidden;
+  font:700 clamp(64px,17.5vw,380px)/.82 'Space Grotesk',system-ui,sans-serif;letter-spacing:-.06em;text-transform:uppercase;
+  color:#0A0D12;user-select:none;--p:0}
+.dark .marque-geante-anim{color:#F1F5F9}
+.marque-geante-anim .lettre{display:inline-block;--l:0;
+  transform:translateY(calc((1 - clamp(0, var(--p) * 1.7 - var(--i) * .09, 1)) * 105% - var(--l) * 14%));
+  color:color-mix(in oklab,currentColor calc(100% - var(--l) * 100%),#06B6D4);transition:color .2s}
+.dark .marque-geante-anim .lettre{color:color-mix(in oklab,currentColor calc(100% - var(--l) * 100%),#22D3EE)}
+.marque-geante-anim .espace{width:.22em}
+
+/* écran de code en fond : agrandi, incliné, très pâle ; début flou (par ligne), défilement lent */
+.pied-code{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;perspective:1400px}
+.pied-code-ecran{position:absolute;left:8%;right:-12%;top:-30%;height:160%;padding:40px 56px;border:1px solid rgb(10 13 18 / .08);
+  transform:rotateX(38deg) rotateZ(-9deg) scale(1.25);transform-origin:50% 40%;opacity:.13}
+.dark .pied-code-ecran{border-color:rgb(255 255 255 / .08);opacity:.12}
+.pied-code-defile{animation:pied-defile 80s linear infinite}
+@keyframes pied-defile{to{transform:translateY(-50%)}}
+.pied-code-ligne{font:500 22px/1.75 'JetBrains Mono',ui-monospace,monospace;white-space:pre;color:#0A0D12;filter:blur(var(--flou))}
+.dark .pied-code-ligne{color:#E2E8F0}
+.pied-code-ligne b{display:inline-block;width:3.2em;font-weight:400;color:#06B6D4}
+
+@media (prefers-reduced-motion:reduce){.pied-code-defile{animation:none}.marque-geante-anim .lettre{transform:none}}
