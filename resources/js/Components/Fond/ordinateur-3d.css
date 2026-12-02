@@ -1,0 +1,81 @@
+/* Ordinateur portable 3D (Ordinateur3D.jsx) — tout en em : font-size de .pc3d = taille de l'ordinateur */
+.pc3d{
+  position:absolute;z-index:0;right:15%;top:50%;width:36em;height:22.5em;margin-top:-17em;
+  font-size:clamp(9px,1.12vw,18px);perspective:120em;cursor:grab;touch-action:none;user-select:none;
+  --o:.5; --pc-cadre:#151A22; --pc-base:#D7DBE1; --pc-touche:#BCC2CB; --pc-pave:#CACFD6; --pc-tranche:#AEB5BF;
+  opacity:var(--o);animation:pc3d-net 1.2s cubic-bezier(.22,1,.36,1) .1s both;
+}
+.dark .pc3d{--o:.42; --pc-cadre:#06080C; --pc-base:#1D2431; --pc-touche:#121823; --pc-pave:#181E2A; --pc-tranche:#10151E}
+/* du flou au net */
+@keyframes pc3d-net{from{opacity:0;filter:blur(24px);transform:translateY(1.5em) scale(.95)}to{opacity:var(--o);filter:blur(0);transform:none}}
+/* après l'arrivée : plus net au survol et pendant la manipulation */
+.pc3d.pret{animation:none;opacity:var(--o);transition:opacity .4s}
+.pc3d.ouvert .pc3d-couvercle{animation:none}   /* après l'ouverture, le script pilote le couvercle (voyage au scroll) */
+.pc3d.pret:hover,.pc3d.saisi{opacity:.92}
+.pc3d.saisi{cursor:grabbing}
+.pc3d-aide{position:absolute;left:50%;bottom:-9.5em;translate:-50% 0;font:500 max(10px,.62em) 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.04em;color:#0E7490;white-space:nowrap;
+  opacity:0;transition:opacity .4s}
+.dark .pc3d-aide{color:#22D3EE}
+.pc3d.pret:hover .pc3d-aide{opacity:1}
+.pc3d.manipule .pc3d-aide{opacity:0!important}
+
+.pc3d-scene{position:relative;width:100%;height:100%;transform-style:preserve-3d;transform:rotateX(-16deg) rotateY(-30deg)}   /* tourné par le script */
+
+/* couvercle, légèrement penché en arrière autour de la charnière */
+.pc3d-couvercle{position:absolute;inset:0;transform-origin:50% 100%;transform:rotateX(14deg);transform-style:preserve-3d;
+  animation:pc3d-ouvre 1.6s cubic-bezier(.3,.9,.3,1.05) 1s both}
+/* séquence d'arrivée : fermé (capot visible) → ouverture → démarrage → code */
+@keyframes pc3d-ouvre{from{transform:rotateX(-88deg)}to{transform:rotateX(14deg)}}
+.pc3d-boot{position:absolute;inset:0;z-index:2;display:grid;place-items:center;background:#0B1220;animation:pc3d-boot-fin .5s ease 3.3s forwards}
+.pc3d-boot>div{display:flex;flex-direction:column;align-items:center;gap:1.4em;opacity:0;animation:pc3d-boot-logo .6s cubic-bezier(.22,1,.36,1) 1.8s forwards}
+.pc3d-boot span{display:flex;align-items:center;gap:.6em;font:700 2.2em 'Space Grotesk',system-ui,sans-serif;letter-spacing:.06em;color:#E6EDF7}
+.pc3d-boot span b{width:.55em;height:.55em;background:#06B6D4}
+.pc3d-boot small{font-size:.5em;letter-spacing:.3em;color:#22D3EE;align-self:flex-end;margin-bottom:.3em}
+.pc3d-boot i{width:14em;height:.25em;background:#1C2A44;position:relative;overflow:hidden}
+.pc3d-boot i::after{content:'';position:absolute;inset:0;background:#22D3EE;transform-origin:left;transform:scaleX(0);animation:pc3d-charge 1s cubic-bezier(.65,0,.35,1) 2.2s forwards}
+@keyframes pc3d-boot-logo{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+@keyframes pc3d-charge{to{transform:scaleX(1)}}
+@keyframes pc3d-boot-fin{to{opacity:0;visibility:hidden}}
+/* face avant (cadre + écran) et dos (aluminium + logo) : chacune n'est visible que de son côté */
+.pc3d-face,.pc3d-dos{position:absolute;inset:0;backface-visibility:hidden}
+.pc3d-face{background:var(--pc-cadre);padding:.8em .8em 1.2em;box-shadow:0 0 0 .1em rgb(120 130 145 / .35)}
+.pc3d-dos{transform:rotateY(180deg) translateZ(.08em);background:var(--pc-base);display:grid;place-items:center}
+.pc3d-dos span{display:flex;align-items:center;gap:.6em;font:700 1.1em 'Space Grotesk',system-ui,sans-serif;letter-spacing:.08em;color:var(--pc-tranche)}
+.pc3d-dos b{width:.7em;height:.7em;background:#06B6D4}
+.pc3d-ecran{width:100%;height:100%;overflow:hidden;display:flex;flex-direction:column;background:#0B1220;font:400 .6em/1.5 'JetBrains Mono',ui-monospace,monospace;color:#C9D4E5}
+.pc3d-barre{height:2.4em;flex:none;display:flex;align-items:center;gap:.5em;padding:0 1em;background:#0F1A2E;border-bottom:1px solid #1C2A44}
+.pc3d-barre i{width:.75em;height:.75em;background:#2A3A58}
+.pc3d-barre span{margin-left:1em;color:#8FA3C0}
+.pc3d-corps{flex:1;display:flex;min-height:0}
+.pc3d-arbre{width:9.5em;flex:none;padding:1em;display:flex;flex-direction:column;gap:.5em;color:#6F84A3;border-right:1px solid #16233A}
+.pc3d-code{flex:1;padding:1em 1.2em;display:flex;flex-direction:column;gap:.4em;white-space:pre;overflow:hidden}
+/* le code s'écrit ligne par ligne, comme tapé au clavier */
+.pc3d-ligne{clip-path:inset(0 100% 0 0);animation:pc3d-tape .5s steps(26) calc(3.6s + var(--i) * .22s) forwards}
+@keyframes pc3d-tape{to{clip-path:inset(0 0 0 0)}}
+.pc3d-terminal>div{opacity:0;animation:pc3d-sortie .3s ease forwards}
+.pc3d-terminal>div:nth-child(1){animation-delay:6.2s} .pc3d-terminal>div:nth-child(2){animation-delay:6.8s} .pc3d-terminal>div:nth-child(3){animation-delay:7.3s}
+@keyframes pc3d-sortie{to{opacity:1}}
+.pc3d-ligne b{display:inline-block;width:2.4em;color:#3C4E6B;font-weight:400}
+.pc3d-ligne .ind{display:inline-block;width:1.8em}
+.pc3d-ecran .k{color:#C4B5FD} .pc3d-ecran .f{color:#67E8F9} .pc3d-ecran .s{color:#86EFAC} .pc3d-ecran .v{color:#FCA5A5}
+.pc3d-ecran .a{color:#FDBA74} .pc3d-ecran .m{color:#93C5FD} .pc3d-ecran .p{color:#C9D4E5}
+.pc3d-terminal{flex:none;padding:.9em 1.2em;background:#08101C;border-top:1px solid #1C2A44;display:flex;flex-direction:column;gap:.35em}
+.pc3d-terminal .s{color:#22D3EE} .pc3d-terminal .ok{color:#4ADE80}
+.pc3d-terminal .curseur{display:inline-block;width:.55em;height:1.05em;margin-left:.35em;vertical-align:-.18em;background:#22D3EE;animation:pc3d-clign 1s steps(1) infinite}
+@keyframes pc3d-clign{50%{opacity:0}}
+
+/* base posée à plat, vers l'avant : clavier, pavé tactile, tranche */
+.pc3d-base{position:absolute;left:0;top:100%;width:100%;height:24em;transform-origin:50% 0;transform:rotateX(90deg);transform-style:preserve-3d}
+/* dessus (clavier) et dessous : chacun visible de son côté seulement */
+.pc3d-dessus,.pc3d-dessous{position:absolute;inset:0;backface-visibility:hidden;background:var(--pc-base)}
+.pc3d-dessus{padding:2.2em 2.8em 0;display:flex;flex-direction:column;align-items:center;gap:1.8em}
+.pc3d-dessous{transform:rotateX(180deg) translateZ(.08em);background:var(--pc-tranche)}
+.pc3d-clavier{width:100%;display:flex;flex-direction:column;gap:.38em}
+.pc3d-clavier .rang{display:flex;justify-content:center;gap:.38em}
+.pc3d-clavier i{flex:1;max-width:2.1em;height:1.75em;background:var(--pc-touche)}
+.pc3d-clavier .rang:last-child i:nth-child(5){max-width:10em;flex:6}
+.pc3d-pave{width:12em;height:7.5em;background:var(--pc-pave)}
+.pc3d-tranche{position:absolute;left:0;right:0;bottom:0;height:1em;transform-origin:50% 100%;transform:rotateX(90deg);background:var(--pc-tranche)}
+
+@media (max-width:767px){.pc3d{display:none}}
+@media (prefers-reduced-motion:reduce){.pc3d,.pc3d-couvercle,.pc3d-ligne,.pc3d-terminal>div,.pc3d-terminal .curseur{animation:none}.pc3d-ligne{clip-path:none}.pc3d-terminal>div{opacity:1}.pc3d-boot{display:none}}
