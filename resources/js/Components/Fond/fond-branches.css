@@ -1,0 +1,36 @@
+/* Fond « branches git » (FondBranches.jsx) */
+.fond-branches{
+  position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+  --fb-trait:rgb(10 13 18 / .17); --fb-fort:rgb(10 13 18 / .42); --fb-accent:#06B6D4; --fb-accent-texte:#0E7490;
+  --fb-fond:#FFFFFF; --fb-etiquette:rgb(10 13 18 / .46);
+}
+.dark .fond-branches{
+  --fb-trait:rgb(255 255 255 / .15); --fb-fort:rgb(255 255 255 / .4); --fb-accent:#22D3EE; --fb-accent-texte:#22D3EE;
+  --fb-fond:#0B0F19; --fb-etiquette:rgb(255 255 255 / .45);
+}
+.fond-branches svg{display:block}
+.fond-branches .voie{fill:none;stroke:var(--fb-trait);stroke-width:1.5;stroke-linecap:round}
+.fond-branches .voie.main{stroke:var(--fb-accent);stroke-width:1.75;opacity:.7}
+.fond-branches .voie.pale{opacity:.5}
+
+/* tracé à l'arrivée, de gauche à droite */
+.fond-branches .trace{stroke-dasharray:1;stroke-dashoffset:1;animation:fb-trace 1.4s cubic-bezier(.65,0,.2,1) var(--t) forwards}
+@keyframes fb-trace{to{stroke-dashoffset:0}}
+
+.fond-branches .commit{fill:var(--fb-fond);stroke:var(--fb-trait);stroke-width:1.5;opacity:0;transform-box:fill-box;transform-origin:center;
+  animation:fb-commit .5s cubic-bezier(.22,1,.36,1) var(--t) forwards}
+.fond-branches .commit.fort{stroke:var(--fb-accent)}
+.fond-branches .commit.pale{opacity:0;stroke:var(--fb-trait)}
+.fond-branches .commit.fusion{fill:var(--fb-accent);stroke:var(--fb-accent)}
+@keyframes fb-commit{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:none}}
+
+.fond-branches .etiquette{font:500 11px 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.02em;fill:var(--fb-etiquette);opacity:0;animation:fb-fondu .6s ease var(--t) forwards}
+.fond-branches .etiquette.accent{fill:var(--fb-accent-texte)}
+@keyframes fb-fondu{to{opacity:1}}
+
+.fond-branches .voyageur{fill:var(--fb-accent);opacity:0;filter:drop-shadow(0 0 6px var(--fb-accent))}
+.fond-branches .onde{fill:none;stroke:var(--fb-accent);stroke-width:1.5;opacity:0}
+
+@media (prefers-reduced-motion:reduce){
+  .fond-branches .trace,.fond-branches .commit,.fond-branches .etiquette{animation:none;stroke-dashoffset:0;opacity:1}
+}
