@@ -9,6 +9,14 @@
         font-family: 'Nunito', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
     }
 
+    /* La navbar et le nouvel accueil sont en Space Grotesk : leurs boutons et champs suivent la police de leur parent */
+    header button, footer button, footer input, .pf button, .pf input, .pf textarea {
+        font-family: inherit !important;
+    }
+    .pf .questions button, .pf .pf-chat-questions button {
+        font-family: 'JetBrains Mono', ui-monospace, monospace !important;
+    }
+
     /* Lecture fluide : titres équilibrés sur leurs lignes, pas de mot isolé en fin de paragraphe */
     h1, h2, h3, h4 {
         text-wrap: balance;
