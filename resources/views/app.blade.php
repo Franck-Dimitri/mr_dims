@@ -41,7 +41,7 @@
 
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 
         <script>
             if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
@@ -51,23 +51,14 @@
             }
         </script>
 
-        {{-- Intro animée : décidée avant l'affichage pour éviter un flash du contenu.
-             Pas pour les robots, pas plus d'une fois toutes les 30 minutes. --}}
+
+        {{-- Accueil : le hero reste masqué jusqu'au lancement de son arrivée ; jamais plus de 2,5 s --}}
         <script>
-            (function () {
-                if (location.pathname !== '/') return;
-                if (/bot|crawl|spider|slurp|preview|lighthouse|headless|gpt|claude|perplexity|facebookexternalhit|whatsapp|telegram/i.test(navigator.userAgent)) return;
-                try {
-                    var last = Number(localStorage.getItem('mrdims_intro_at'));
-                    if (last && Date.now() - last < 30 * 60 * 1000) return;
-                    localStorage.setItem('mrdims_intro_at', String(Date.now()));
-                } catch (e) {}
-                document.documentElement.classList.add('intro-pending');
-                // Sécurité : jamais de page masquée si le JavaScript échoue
-                setTimeout(function () { document.documentElement.classList.remove('intro-pending'); }, 14000);
-            })();
+            if (location.pathname === '/') {
+                document.documentElement.classList.add('avant-arrivee');
+                setTimeout(function () { document.documentElement.classList.remove('avant-arrivee'); }, 2500);
+            }
         </script>
-        <style>html.intro-pending #app { visibility: hidden; }</style>
 
         @routes
         @viteReactRefresh
