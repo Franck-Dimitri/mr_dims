@@ -1,0 +1,35 @@
+/* Fond « zones » (FondZones.jsx) : traits droits autour de la colonne et entre les sections, bandes étroites, inspection */
+.fond-zones{
+  position:absolute;inset:0;z-index:5;pointer-events:none;--bande:22px;
+  --fz-trait:rgb(110 120 135 / .32); --fz-a:rgb(6 182 212 / .07); --fz-b:rgb(6 182 212 / .14); --fz-nom:#0E7490; --fz-mesure:rgb(10 13 18 / .42);
+}
+.dark .fond-zones{--fz-trait:rgb(160 170 185 / .26); --fz-a:rgb(34 211 238 / .06); --fz-b:rgb(34 211 238 / .12); --fz-nom:#22D3EE; --fz-mesure:rgb(255 255 255 / .4)}
+
+/* traits droits : bords de la colonne (verticaux) et début de chaque section (horizontal, d'une bande à l'autre) */
+.fz-col{position:absolute;top:0;bottom:0;width:1px;background:var(--fz-trait)}
+.fz-col.g{left:var(--marge)} .fz-col.d{right:var(--marge)}
+.fz-zone{position:absolute;left:0;right:0}
+.fz-sep{position:absolute;top:0;height:1px;left:0;right:0;background:var(--fz-trait)}   /* d'un bord de l'écran à l'autre */
+
+/* bandes étroites contre les traits, ton alterné par section */
+.fz-g,.fz-d{position:absolute;top:0;bottom:0;width:var(--bande);background:var(--fz-a);display:flex;justify-content:center}
+.fz-zone.pair .fz-g,.fz-zone.pair .fz-d{background:var(--fz-b)}
+.fz-g{left:calc(var(--marge) - var(--bande));align-items:flex-start} .fz-d{right:calc(var(--marge) - var(--bande));align-items:flex-end}
+
+/* nom de la section : vertical, reste visible tant que la section défile */
+.fz-nom{position:sticky;top:110px;margin:22px 0;writing-mode:vertical-rl;rotate:180deg;
+  font:500 10px 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--fz-nom);white-space:nowrap;
+  max-height:calc(100% - 44px);overflow:hidden;text-overflow:ellipsis}
+.fz-mesure{margin:22px 0;writing-mode:vertical-rl;font:500 10px 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.08em;color:var(--fz-mesure);white-space:nowrap}
+
+/* inspection d'un bouton au survol : zone carrée autour du bouton + dimensions */
+.fz-inspecteur{position:fixed;z-index:60;pointer-events:none;left:0;top:0;width:0;height:0;opacity:0;
+  background:rgb(6 182 212 / .14);box-shadow:inset 0 0 0 1px rgb(6 182 212 / .7);
+  transition:opacity .2s,left .25s cubic-bezier(.22,1,.36,1),top .25s cubic-bezier(.22,1,.36,1),width .25s cubic-bezier(.22,1,.36,1),height .25s cubic-bezier(.22,1,.36,1)}
+.fz-inspecteur.vu{opacity:1}
+.fz-inspecteur span{position:absolute;left:-1px;bottom:calc(100% + 4px);padding:3px 7px;background:#0A0D12;color:#E6F9FC;
+  font:500 10px 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.04em;white-space:nowrap}
+.dark .fz-inspecteur span{background:#E6F9FC;color:#0A0D12}
+
+@media (prefers-reduced-motion:reduce){.fz-inspecteur{transition:opacity .2s}}
+@media (hover:none){.fz-inspecteur{display:none}}
