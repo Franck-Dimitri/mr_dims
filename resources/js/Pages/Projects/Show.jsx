@@ -1,73 +1,57 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { Link } from '@inertiajs/react';
-import { AnimatePresence, motion, MotionConfig, useReducedMotion, useScroll, useTransform } from 'framer-motion';
-import { ArrowLeft, ArrowUpRight, X } from 'lucide-react';
 import BlueprintLayout from '@/Layouts/BlueprintLayout';
 import SEO from '@/Components/SEO';
 import { useLanguage } from '@/Context/LanguageContext';
-import { EASE, Magnetic, Reveal, SplitReveal } from '@/Components/Home/Motion';
-import HoverList from '@/Components/Home/HoverList';
 import Markdown from '@/Components/Home/Markdown';
+import { empreinte } from '@/effets/journal';
+import { apparition } from '@/effets/apparition';
+import '../../../css/accueil-dev.css';
+import '../../../css/projets-pages.css';
 
-const parseList = (data, fallback = []) => {
-    if (!data) return fallback;
-    if (Array.isArray(data)) return data;
-    try { return JSON.parse(data); } catch (e) { return String(data).split(',').map(s => s.trim()); }
+/* Fiche projet : étude de cas. En-tête « commit », informations clés, grande capture qui se dévoile,
+   colonne collante (stack, fonctionnalités) à côté du texte, galerie, projet suivant. */
+
+const liste = (v) => {
+    if (Array.isArray(v)) return v;
+    if (typeof v === 'string') { try { const x = JSON.parse(v); return Array.isArray(x) ? x : []; } catch { return v.split(',').map((s) => s.trim()).filter(Boolean); } }
+    return [];
 };
-
-function Cover({ src, alt }) {
-    const ref = useRef(null);
-    const reduce = useReducedMotion();
-    const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
-    const scale = useTransform(scrollYProgress, [0, 1], [reduce ? 1 : 1.2, 1]);
-    const y = useTransform(scrollYProgress, [0, 1], ['-6%', reduce ? '-6%' : '6%']);
-
-    return (
-        <motion.div
-            ref={ref}
-            className="relative aspect-[16/9] overflow-hidden bg-neutral-200 dark:bg-neutral-900"
-            initial={{ clipPath: 'inset(12% 8% 12% 8%)', opacity: 0 }}
-            animate={{ clipPath: 'inset(0% 0% 0% 0%)', opacity: 1 }}
-            transition={{ duration: 1.4, ease: EASE, delay: 0.5 }}
-        >
-            <motion.img src={src} alt={alt} style={{ scale, y }} className="absolute inset-0 w-full h-full object-cover object-top" />
-        </motion.div>
-    );
-}
+const couper = (titre = '') => { const [nom, ...reste] = titre.split(/\s[—–-]\s/); return [nom.trim(), reste.join(' — ').trim()]; };
+const hote = (url) => { try { return new URL(url).host; } catch { return null; } };
+const STATUTS = { completed: ['Livré', 'Delivered'], in_progress: ['En cours', 'In progress'], planned: ['Prévu', 'Planned'] };
 
 export default function Show({ project, otherProjects = [] }) {
     const { lang } = useLanguage() || { lang: 'fr' };
-    const en = lang === 'en';
-    const [lightbox, setLightbox] = useState(null);
+    const t = (fr, en) => (lang === 'en' ? en : fr);
+    const racine = useRef(null);
+    const [boite, setBoite] = useState(null);
 
-    const stack = parseList(project.tech_stack);
-    const images = parseList(project.images);
-    const features = parseList(project.key_features);
-    const cover = project.cover_image || images[0] || null;
-    const gallery = images.filter(img => img !== cover);
-    const done = project.end_date ? project.end_date <= new Date().toISOString().split('T')[0] : false;
+    const [nom, sous] = couper(project.title);
+    const stack = liste(project.tech_stack);
+    const images = liste(project.images);
+    const atouts = liste(project.key_features);
+    const capture = project.cover_image || images[0] || null;
+    const galerie = images.filter((x) => x !== capture);
+    const dateRef = project.end_date || project.start_date || project.created_at;
+    const annee = dateRef ? new Date(dateRef).getFullYear() : null;
+    const statut = STATUTS[project.status] ? STATUTS[project.status][lang === 'en' ? 1 : 0] : null;
+    const suivant = otherProjects[0] || null;
+    const [nomSuivant, sousSuivant] = suivant ? couper(suivant.title) : ['', ''];
 
+    useEffect(() => apparition(racine.current), [project.slug]);
     useEffect(() => {
-        const onKey = (e) => e.key === 'Escape' && setLightbox(null);
-        window.addEventListener('keydown', onKey);
-        return () => window.removeEventListener('keydown', onKey);
+        const echap = (e) => e.key === 'Escape' && setBoite(null);
+        window.addEventListener('keydown', echap);
+        return () => window.removeEventListener('keydown', echap);
     }, []);
 
-    const facts = [
-        project.category && { label: en ? 'Type' : 'Type', value: project.category.replace('_', ' ') },
-        project.client && { label: 'Client', value: project.client },
-        project.development_time && { label: en ? 'Duration' : 'Durée', value: project.development_time },
-        { label: en ? 'Status' : 'Statut', value: done ? (en ? 'Delivered' : 'Livré') : (en ? 'In progress' : 'En cours'), accent: true },
+    const meta = [
+        annee && [t('Année', 'Year'), annee],
+        project.development_time && [t('Durée', 'Duration'), project.development_time],
+        statut && [t('Statut', 'Status'), statut, true],
+        stack.length > 0 && ['Stack', stack.slice(0, 2).join(' · ')],
     ].filter(Boolean);
-
-    const others = otherProjects.map(p => ({
-        key: p.id,
-        href: `/projects/${p.slug}`,
-        title: p.title,
-        meta: p.category?.replace('_', ' ') || '',
-        image: p.cover_image || (p.images && p.images[0]) || null,
-    }));
 
     return (
         <BlueprintLayout>
@@ -75,183 +59,88 @@ export default function Show({ project, otherProjects = [] }) {
                 type="project"
                 title={project.title}
                 description={project.excerpt || `${project.title}, un projet de Mr Dim's (Franck Dimitri).`}
-                image={cover}
-                project={{
-                    name: project.title,
-                    keywords: stack,
-                    liveUrl: project.live_url,
-                    codeRepository: project.repository_url,
-                    dateCreated: project.created_at,
-                }}
+                image={capture}
+                project={{ name: project.title, keywords: stack, liveUrl: project.live_url, codeRepository: project.repository_url, dateCreated: project.created_at }}
                 breadcrumbs={[{ name: 'Projets', path: '/projects' }, { name: project.title, path: `/projects/${project.slug}` }]}
             />
-
-            <MotionConfig reducedMotion="user">
-                {/* En-tête */}
-                <section className="pt-14 sm:pt-20 pb-12">
-                    <div className="bp-container">
-                        <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6, ease: EASE }}>
-                            <Link href="/projects" className="group inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-widest text-neutral-500 hover:text-cyan-500 transition-colors">
-                                <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-                                {en ? 'Projects' : 'Projets'}
-                            </Link>
-                        </motion.div>
-
-                        <h1 className={`mt-10 max-w-5xl font-black uppercase tracking-tighter leading-[0.92] text-neutral-900 dark:text-white ${project.title.length > 32 ? 'text-[clamp(2.25rem,5vw,4.25rem)]' : 'text-[clamp(2.75rem,8vw,6.5rem)]'}`}>
-                            <SplitReveal text={project.title} delay={0.1} stagger={0.02} />
-                        </h1>
-
-                        <div className="mt-10 flex flex-col md:flex-row md:items-end justify-between gap-8">
-                            {project.excerpt && (
-                                <Reveal delay={0.4}>
-                                    <p className="max-w-xl text-lg text-neutral-600 dark:text-neutral-400">{project.excerpt}</p>
-                                </Reveal>
-                            )}
-                            <Reveal delay={0.5} className="flex flex-wrap gap-3 shrink-0">
-                                {project.live_url && (
-                                    <Magnetic>
-                                        <a href={project.live_url} target="_blank" rel="noreferrer" className="group relative inline-flex items-center gap-3 px-6 py-3.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-mono font-bold text-xs uppercase tracking-wider overflow-hidden">
-                                            <span className="absolute inset-0 bg-cyan-500 translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]" />
-                                            <span className="relative w-1.5 h-1.5 bg-cyan-400 animate-pulse" />
-                                            <span className="relative">{en ? 'Live site' : 'Voir le site'}</span>
-                                            <ArrowUpRight className="relative w-4 h-4 group-hover:rotate-45 transition-transform duration-500" />
-                                        </a>
-                                    </Magnetic>
-                                )}
-                                {project.repository_url && (
-                                    <Magnetic>
-                                        <a href={project.repository_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 px-6 py-3.5 border border-neutral-300 dark:border-neutral-700 hover:border-cyan-500 hover:text-cyan-500 text-neutral-900 dark:text-white font-mono font-bold text-xs uppercase tracking-wider transition-colors">
-                                            Code
-                                            <ArrowUpRight className="w-4 h-4" />
-                                        </a>
-                                    </Magnetic>
-                                )}
-                            </Reveal>
-                        </div>
+            <div className="pf pf-pp" ref={racine}>
+                <section className="pf-cadre" data-zone={nom}>
+                    <div className="pf-pp-tete">
+                        <Link href="/projects" className="pf-pp-retour mono" data-apparait>← git log</Link>
+                        <p className="mono" data-apparait style={{ '--r': 1 }}>commit {empreinte(project.slug)}{annee ? ` · ${annee}` : ''} · {t('fusionné dans main', 'merged into main')}</p>
+                        <h1 className="notranslate" translate="no" data-apparait style={{ '--r': 2 }}>{nom}<span style={{ color: 'var(--accent)' }}>.</span></h1>
+                        {sous && <p className="chapo" data-apparait style={{ '--r': 3 }}><strong style={{ color: 'var(--encre)' }}>{sous}</strong></p>}
+                        {project.excerpt && <p className="chapo" data-apparait style={{ '--r': 4, marginTop: 14 }}>{project.excerpt}</p>}
                     </div>
-                </section>
 
-                {/* Couverture */}
-                {cover && (
-                    <section className="bp-container">
-                        <button onClick={() => setLightbox(cover)} className="block w-full cursor-zoom-in">
-                            <Cover src={cover} alt={project.title} />
-                        </button>
-                    </section>
-                )}
+                    {meta.length > 0 && (
+                        <dl className="pf-cas-meta" data-apparait style={{ gridTemplateColumns: `repeat(${meta.length}, 1fr)` }}>
+                            {meta.map(([k, v, accent]) => <div key={k}><dt className="mono">{k}</dt><dd className={accent ? 'accent' : ''}>{v}</dd></div>)}
+                        </dl>
+                    )}
+                    <div className="pf-cas-actions" data-apparait style={{ '--r': 1 }}>
+                        {project.live_url && <a className="pf-cta" href={project.live_url} target="_blank" rel="noreferrer">{t('Voir le site', 'Visit site')}<span aria-hidden="true">↗</span></a>}
+                        {project.repository_url && <a className="pf-lien" href={project.repository_url} target="_blank" rel="noreferrer">{t('Code source', 'Source code')} ↗</a>}
+                        <a className="pf-lien" href="/#contact">{t('Un projet similaire ?', 'A similar project?')}</a>
+                    </div>
 
-                {/* Contenu + fiche */}
-                <section className="bp-section">
-                    <div className="bp-container grid lg:grid-cols-12 gap-14">
-                        <aside className="lg:col-span-4 lg:order-2">
-                            <div className="lg:sticky lg:top-28 space-y-8">
-                                <div className="border-t border-neutral-300 dark:border-neutral-800">
-                                    {facts.map((f, i) => (
-                                        <Reveal key={f.label} delay={i * 0.06} y={14}>
-                                            <div className="flex items-baseline justify-between gap-4 py-4 border-b border-neutral-300 dark:border-neutral-800">
-                                                <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-neutral-400">{f.label}</span>
-                                                <span className={`text-right font-bold ${f.accent ? (done ? 'text-blueprint-bluePrimary' : 'text-cyan-500') : 'text-neutral-900 dark:text-white'}`}>{f.value}</span>
-                                            </div>
-                                        </Reveal>
-                                    ))}
+                    <figure className="pf-cas-capture" data-anime>
+                        <div className="vue">
+                            {capture ? <img src={capture} alt={t(`${nom}, aperçu`, `${nom}, preview`)} /> : <span className="vitre-vide" aria-hidden="true">{nom.slice(0, 2)}</span>}
+                        </div>
+                        {project.live_url && <figcaption className="mono" style={{ padding: '10px 4px 0', fontSize: 11 }}>{hote(project.live_url)}</figcaption>}
+                    </figure>
+
+                    <div className="pf-cas-corps">
+                        <aside className="pf-cas-cote">
+                            {stack.length > 0 && (
+                                <div data-apparait>
+                                    <p className="mono">Stack</p>
+                                    <ul className="pf-puces mono">{stack.map((x) => <li key={x}>{x}</li>)}</ul>
                                 </div>
-                                {stack.length > 0 && (
-                                    <Reveal delay={0.3} y={14}>
-                                        <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-neutral-400 mb-3">Stack</p>
-                                        <div className="flex flex-wrap gap-1.5">
-                                            {stack.map(tech => (
-                                                <span key={tech} translate="no" className="notranslate px-2.5 py-1 font-mono text-[11px] font-bold uppercase border border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 hover:border-cyan-500 hover:text-cyan-500 transition-colors">
-                                                    {tech}
-                                                </span>
-                                            ))}
-                                        </div>
-                                    </Reveal>
-                                )}
-                            </div>
+                            )}
+                            {atouts.length > 0 && (
+                                <div data-apparait style={{ '--r': 1 }}>
+                                    <p className="mono">{t('Fonctionnalités clés', 'Key features')}</p>
+                                    <ul className="pf-atouts-liste">{atouts.map((x) => <li key={x}>{x}</li>)}</ul>
+                                </div>
+                            )}
                         </aside>
-
-                        <Reveal className="lg:col-span-8 lg:order-1">
-                            <Markdown>{project.description_markdown}</Markdown>
-                        </Reveal>
-                    </div>
-                </section>
-
-                {/* Fonctionnalités clés */}
-                {features.length > 0 && (
-                    <section className="dark relative bg-[#030405] bp-section">
-                        <div className="bp-container">
-                            <h2 className="text-4xl sm:text-6xl font-black uppercase tracking-tighter text-white">
-                                <SplitReveal text={en ? 'Key features' : 'Points clés'} inView />
-                            </h2>
-                            <div className="mt-12 border-t border-neutral-800">
-                                {features.map((feature, i) => (
-                                    <Reveal key={i} delay={Math.min(i * 0.06, 0.4)} y={20}>
-                                        <div className="group flex items-start gap-6 sm:gap-10 py-6 border-b border-neutral-800">
-                                            <span className="font-mono text-xs font-bold text-cyan-400 pt-1.5">{String(i + 1).padStart(2, '0')}</span>
-                                            <p className="flex-1 text-lg sm:text-2xl font-bold text-neutral-300 group-hover:text-white group-hover:translate-x-2 transition-all duration-500">
-                                                {typeof feature === 'string' ? feature : feature.title || feature.name}
-                                            </p>
-                                        </div>
-                                    </Reveal>
-                                ))}
-                            </div>
+                        <div className="pf-cas-texte" data-apparait style={{ '--r': 1 }}>
+                            {project.description_markdown
+                                ? <Markdown>{project.description_markdown}</Markdown>
+                                : <p>{project.excerpt}</p>}
                         </div>
-                    </section>
-                )}
+                    </div>
 
-                {/* Galerie */}
-                {gallery.length > 0 && (
-                    <section className="bp-section">
-                        <div className="bp-container grid sm:grid-cols-2 gap-5">
-                            {gallery.map((img, i) => (
-                                <Reveal key={img} delay={(i % 2) * 0.1} className={i % 3 === 0 ? 'sm:col-span-2' : ''}>
-                                    <button onClick={() => setLightbox(img)} className="group block w-full aspect-[16/10] overflow-hidden bg-neutral-200 dark:bg-neutral-900 cursor-zoom-in">
-                                        <img src={img} alt="" loading="lazy" className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]" />
-                                    </button>
-                                </Reveal>
+                    {galerie.length > 0 && (
+                        <div className="pf-cas-galerie">
+                            {galerie.map((src, i) => (
+                                <button key={src} type="button" onClick={() => setBoite(src)} data-apparait style={{ '--r': i % 2 }} aria-label={t('Agrandir la capture', 'Enlarge screenshot')}>
+                                    <img src={src} alt="" loading="lazy" />
+                                </button>
                             ))}
                         </div>
-                    </section>
-                )}
-
-                {/* Autres projets */}
-                {others.length > 0 && (
-                    <section className="pb-28 pt-8">
-                        <div className="bp-container">
-                            <p className="mb-8 font-mono text-xs font-bold uppercase tracking-widest text-cyan-600 dark:text-cyan-400">
-                                {en ? 'More work' : 'Autres projets'}
-                            </p>
-                            <HoverList items={others} />
-                        </div>
-                    </section>
-                )}
-
-                {/* Lightbox (portail : au-dessus du header) */}
-                {typeof document !== 'undefined' && createPortal(<AnimatePresence>
-                    {lightbox && (
-                        <motion.div
-                            className="fixed inset-0 z-[60] flex items-center justify-center p-4 sm:p-10 bg-black/90 backdrop-blur-sm cursor-zoom-out"
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            exit={{ opacity: 0 }}
-                            onClick={() => setLightbox(null)}
-                        >
-                            <motion.img
-                                src={lightbox}
-                                alt=""
-                                className="max-w-full max-h-full object-contain"
-                                initial={{ scale: 0.9, y: 20 }}
-                                animate={{ scale: 1, y: 0 }}
-                                exit={{ scale: 0.95, opacity: 0 }}
-                                transition={{ duration: 0.4, ease: EASE }}
-                            />
-                            <button className="absolute top-5 right-5 p-3 text-white/70 hover:text-white" aria-label="Fermer">
-                                <X className="w-6 h-6" />
-                            </button>
-                        </motion.div>
                     )}
-                </AnimatePresence>, document.body)}
-            </MotionConfig>
+
+                    {suivant && (
+                        <Link href={`/projects/${suivant.slug}`} className="pf-suivant" data-apparait>
+                            <span>
+                                <span className="mono">{t('Projet suivant', 'Next project')} · commit {empreinte(suivant.slug)}</span>
+                                <strong className="notranslate" translate="no">{nomSuivant} →</strong>
+                                {sousSuivant && <span style={{ display: 'block', marginTop: 14 }}>{sousSuivant}</span>}
+                            </span>
+                            {(suivant.cover_image || suivant.images?.[0]) && <figure><img src={suivant.cover_image || suivant.images[0]} alt="" loading="lazy" /></figure>}
+                        </Link>
+                    )}
+                </section>
+
+                {boite && (
+                    <div className="pf-boite" role="dialog" aria-label={t('Capture agrandie', 'Enlarged screenshot')} onClick={() => setBoite(null)}>
+                        <img src={boite} alt="" />
+                    </div>
+                )}
+            </div>
         </BlueprintLayout>
     );
 }
