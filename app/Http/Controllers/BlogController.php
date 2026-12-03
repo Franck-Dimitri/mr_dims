@@ -15,7 +15,8 @@ class BlogController extends Controller
     {
         $blogs = Blog::where('status', 'published')
             ->orderBy('published_at', 'desc')
-            ->get();
+            ->get()
+            ->map(fn (Blog $b) => $this->resume($b));
 
         return Inertia::render('Blog/Index', [
             'blogs' => $blogs,
@@ -42,12 +43,29 @@ class BlogController extends Controller
             ->where('id', '!=', $blog->id)
             ->orderBy('published_at', 'desc')
             ->take(3)
-            ->get();
+            ->get()
+            ->map(fn (Blog $b) => $this->resume($b));
 
         return Inertia::render('Blog/Show', [
             'blog' => $blog,
             'recentBlogs' => $recentBlogs
         ]);
+    }
+
+    /**
+     * Champs utiles aux listes (sans le contenu complet), avec le temps de lecture.
+     */
+    private function resume(Blog $b): array
+    {
+        return [
+            'id' => $b->id,
+            'title' => $b->title,
+            'slug' => $b->slug,
+            'meta_description' => $b->meta_description,
+            'image' => $b->image,
+            'published_at' => $b->published_at,
+            'minutes' => max(1, (int) round(str_word_count(strip_tags((string) $b->markdown_content)) / 200)),
+        ];
     }
 
     /**
