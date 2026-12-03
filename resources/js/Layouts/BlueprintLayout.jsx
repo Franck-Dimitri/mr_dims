@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { flushSync } from 'react-dom';
+import './layout.css';
 import { Link, usePage } from '@inertiajs/react';
 import { motion, AnimatePresence, useMotionValueEvent, useScroll } from 'framer-motion';
 import ConstructionBackground from '@/Components/ConstructionBackground';
@@ -13,7 +15,7 @@ import LanguageSwitcher from '@/Components/LanguageSwitcher';
 // piedRevele : la page glisse et découvre le pied de page resté collé en bas (styles dans accueil-dev.css)
 export default function BlueprintLayout({ children, piedRevele = false }) {
     const { url } = usePage();
-    const [theme, setTheme] = useState('system');
+    const [sombre, setSombre] = useState(false);              // mode réellement affiché (classe .dark sur <html>)
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [showCookieBanner, setShowCookieBanner] = useState(false);
     const [hoveredLink, setHoveredLink] = useState(null);
@@ -55,14 +57,17 @@ export default function BlueprintLayout({ children, piedRevele = false }) {
     const { lang, changeLanguage, t } = useLanguage() || { lang: 'fr', changeLanguage: () => {}, t: (k) => k };
 
     useEffect(() => {
-        const storedTheme = localStorage.getItem('theme');
-        if (storedTheme) {
-            setTheme(storedTheme);
-        }
-        const cookieConsent = localStorage.getItem('cookie_consent');
-        if (!cookieConsent) {
-            setShowCookieBanner(true);
-        }
+        setSombre(document.documentElement.classList.contains('dark'));
+        if (!localStorage.getItem('cookie_consent')) setShowCookieBanner(true);
+        // sans choix enregistré, le site suit le mode de l'appareil, y compris s'il change
+        const mq = window.matchMedia('(prefers-color-scheme: dark)');
+        const suivre = (e) => {
+            if (localStorage.getItem('theme')) return;
+            document.documentElement.classList.toggle('dark', e.matches);
+            setSombre(e.matches);
+        };
+        mq.addEventListener('change', suivre);
+        return () => mq.removeEventListener('change', suivre);
     }, []);
 
     const handleCookieConsent = (accepted) => {
@@ -70,23 +75,27 @@ export default function BlueprintLayout({ children, piedRevele = false }) {
         setShowCookieBanner(false);
     };
 
-    const applyTheme = (newTheme) => {
-        setTheme(newTheme);
-        if (newTheme === 'system') {
-            localStorage.removeItem('theme');
-            if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-                document.documentElement.classList.add('dark');
-            } else {
-                document.documentElement.classList.remove('dark');
-            }
-        } else {
-            localStorage.setItem('theme', newTheme);
-            if (newTheme === 'dark') {
-                document.documentElement.classList.add('dark');
-            } else {
-                document.documentElement.classList.remove('dark');
-            }
-        }
+    // Bascule clair / sombre : le nouveau mode s'étend en cercle depuis le bouton jusqu'à couvrir tout le site
+    const basculerTheme = (e) => {
+        const versSombre = !document.documentElement.classList.contains('dark');
+        const appliquer = () => {
+            document.documentElement.classList.toggle('dark', versSombre);
+            localStorage.setItem('theme', versSombre ? 'dark' : 'light');
+            flushSync(() => setSombre(versSombre));
+        };
+        const calme = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!document.startViewTransition || calme) { appliquer(); return; }
+        const b = e?.currentTarget?.getBoundingClientRect();
+        const x = b ? b.left + b.width / 2 : window.innerWidth / 2;
+        const y = b ? b.top + b.height / 2 : 0;
+        const rayon = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+        const transition = document.startViewTransition(appliquer);
+        transition.ready.then(() => {
+            document.documentElement.animate(
+                { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${rayon}px at ${x}px ${y}px)`] },
+                { duration: 950, easing: 'cubic-bezier(.65,0,.2,1)', pseudoElement: '::view-transition-new(root)' },
+            );
+        }).catch(() => {});
     };
 
     const navLinks = [
@@ -180,7 +189,7 @@ export default function BlueprintLayout({ children, piedRevele = false }) {
                             {!docked && (
                                 <>
                                     <LanguageSwitcher />
-                                    <BoutonTheme theme={theme} lang={lang} onClick={() => applyTheme(theme === 'dark' ? 'light' : 'dark')} />
+                                    <BoutonTheme theme={sombre ? 'dark' : 'light'} lang={lang} onClick={basculerTheme} />
                                     <Link
                                         href="/contact"
                                         className="group hidden md:inline-flex items-center gap-1.5 ml-1 pl-4 pr-3 py-2 rounded-none bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-bold uppercase tracking-wider overflow-hidden relative"
@@ -240,7 +249,7 @@ export default function BlueprintLayout({ children, piedRevele = false }) {
                                     {docked && (
                                         <div className="mt-2 pt-3 px-2 border-t border-neutral-200/80 dark:border-white/10 flex items-center justify-between">
                                             <LanguageSwitcher versLeHaut />
-                                            <BoutonTheme theme={theme} lang={lang} onClick={() => applyTheme(theme === 'dark' ? 'light' : 'dark')} />
+                                            <BoutonTheme theme={sombre ? 'dark' : 'light'} lang={lang} onClick={basculerTheme} />
                                         </div>
                                     )}
                                 </motion.div>
@@ -423,59 +432,29 @@ export default function BlueprintLayout({ children, piedRevele = false }) {
                 </div>
             </footer>
 
-            {/* Cookie Consent Banner - Carré Architectural (rounded-none) */}
+            {/* bulle des cookies : fixe en bas à gauche (au-dessus de la barre rangée sur mobile), ne prend aucune place dans la page */}
             <AnimatePresence>
                 {showCookieBanner && (
-                    <motion.div
-                        initial={{ opacity: 0, y: 50, scale: 0.95 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 20, scale: 0.95 }}
-                        transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                        className="fixed bottom-6 right-6 z-50 max-w-sm w-[calc(100vw-3rem)] bg-white/95 dark:bg-[#0A0E17]/95 border border-neutral-300 dark:border-neutral-800 p-5 rounded-none shadow-2xl backdrop-blur-md font-sans relative"
+                    <motion.aside
+                        role="dialog"
+                        aria-live="polite"
+                        aria-label={lang === 'en' ? 'Cookies' : 'Cookies'}
+                        className="bulle-cookies"
+                        initial={{ opacity: 0, y: 28 }}
+                        animate={{ opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1], delay: 0.6 } }}
+                        exit={{ opacity: 0, y: 18, transition: { duration: 0.3 } }}
                     >
-                        {/* Coins carrés avec + */}
-                        <span className="absolute -top-2 -left-1.5 text-xs font-mono font-bold text-cyan-500 leading-none select-none">+</span>
-                        <span className="absolute -top-2 -right-1.5 text-xs font-mono font-bold text-cyan-500 leading-none select-none">+</span>
-                        <span className="absolute -bottom-2 -left-1.5 text-xs font-mono font-bold text-cyan-500 leading-none select-none">+</span>
-                        <span className="absolute -bottom-2 -right-1.5 text-xs font-mono font-bold text-cyan-500 leading-none select-none">+</span>
-
-                        <div className="flex gap-4">
-                            <div className="p-2.5 bg-cyan-500/10 border border-cyan-500/30 rounded-none h-fit">
-                                <svg className="w-5 h-5 text-cyan-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                    <path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5Z" />
-                                    <path d="M8.5 8.5v.01" />
-                                    <path d="M16 15.5v.01" />
-                                    <path d="M12 12v.01" />
-                                    <path d="M11 17v.01" />
-                                    <path d="M7 14v.01" />
-                                </svg>
-                            </div>
-                            <div className="flex-grow">
-                                <h4 className="text-xs font-bold text-neutral-900 dark:text-white uppercase tracking-wider mb-1 font-mono">
-                                    {lang === 'en' ? 'Cookies & Privacy' : 'Cookies & Confidentialité'}
-                                </h4>
-                                <p className="text-[11px] text-neutral-600 dark:text-neutral-400 leading-relaxed mb-4">
-                                    {lang === 'en' 
-                                        ? 'We use cookies to analyze traffic and enhance your browsing experience.' 
-                                        : "J'utilise des cookies essentiels pour analyser les visites et améliorer votre expérience."}
-                                </p>
-                                <div className="flex items-center gap-3">
-                                    <button
-                                        onClick={() => handleCookieConsent(true)}
-                                        className="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white font-mono font-bold text-[10px] uppercase tracking-wider rounded-none transition-colors"
-                                    >
-                                        {lang === 'en' ? 'Accept' : 'Accepter'}
-                                    </button>
-                                    <button
-                                        onClick={() => handleCookieConsent(false)}
-                                        className="text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white font-mono font-bold text-[10px] uppercase tracking-wider transition-colors"
-                                    >
-                                        {lang === 'en' ? 'Decline' : 'Refuser'}
-                                    </button>
-                                </div>
-                            </div>
+                        <p className="bulle-cookies-tete"><i aria-hidden="true" /><span>cookies.txt</span></p>
+                        <p className="bulle-cookies-texte">
+                            {lang === 'en'
+                                ? 'Only essential cookies, to measure visits and improve the site. Nothing else.'
+                                : 'Uniquement des cookies essentiels, pour mesurer les visites et améliorer le site. Rien d’autre.'}
+                        </p>
+                        <div className="bulle-cookies-actions">
+                            <button type="button" className="oui" onClick={() => handleCookieConsent(true)}>{lang === 'en' ? 'Accept' : 'Accepter'}</button>
+                            <button type="button" className="non" onClick={() => handleCookieConsent(false)}>{lang === 'en' ? 'Decline' : 'Refuser'}</button>
                         </div>
-                    </motion.div>
+                    </motion.aside>
                 )}
             </AnimatePresence>
         </div>
