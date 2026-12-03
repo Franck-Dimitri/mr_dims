@@ -1,43 +1,59 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useForm } from '@inertiajs/react';
-import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
-import { ArrowUpRight, Paperclip } from 'lucide-react';
 import BlueprintLayout from '@/Layouts/BlueprintLayout';
 import SEO from '@/Components/SEO';
 import { useLanguage } from '@/Context/LanguageContext';
-import { EASE, Magnetic, Reveal, SplitReveal } from '@/Components/Home/Motion';
-import { getAutoLang } from '@/lib/translate';
+import { apparition } from '@/effets/apparition';
+import '../../css/accueil-dev.css';
+import '../../css/projets-pages.css';
+import '../../css/contact-page.css';
 
-const CHANNELS = [
-    { label: 'WhatsApp', handle: '+237 676 383 986', href: 'https://wa.me/237676383986?text=Bonjour%20Franck' },
-    { label: 'Email', handle: 'franckdimitri009@gmail.com', href: 'mailto:franckdimitri009@gmail.com' },
-    { label: 'GitHub', handle: '@Franck-Dimitri', href: 'https://github.com/Franck-Dimitri' },
-    { label: 'LinkedIn', handle: 'Franck Dimitri', href: 'https://linkedin.com/in/franck-dimitri-kouongme' },
+/* Contact : à gauche le titre et les contacts directs, à droite un formulaire court
+   (type de projet en un clic, nom, e-mail, message). */
+
+const WA = '237676383986';
+const EMAIL = 'franckdimitri009@gmail.com';
+
+const PROJETS = [
+    ['Site vitrine', 'Showcase website'],
+    ['Boutique en ligne', 'Online shop'],
+    ['Application de gestion', 'Business app'],
+    ['Autre', 'Other'],
+];
+
+const CANAUX = [
+    ['WhatsApp', '+237 676 383 986', `https://wa.me/${WA}?text=Bonjour%20Franck`],
+    ['E-mail', EMAIL, `mailto:${EMAIL}`],
+    ['LinkedIn', 'Franck Dimitri', 'https://linkedin.com/in/franck-dimitri-kouongme'],
 ];
 
 export default function Contact() {
     const { lang } = useLanguage() || { lang: 'fr' };
     const en = lang === 'en';
-    const { data, setData, post, processing, errors, reset, recentlySuccessful } = useForm({
-        name: '',
-        email: '',
-        message: '',
-        platform_origin: 'web',
-        attachment: null,
+    const t = (fr, enTxt) => (en ? enTxt : fr);
+    const racine = useRef(null);
+    const [projet, setProjet] = useState(null);
+
+    const { data, setData, post, processing, errors, reset, recentlySuccessful, transform } = useForm({
+        name: '', email: '', message: '', platform_origin: 'web',
     });
 
+    useEffect(() => apparition(racine.current), []);
+
+    // ?prefill=… (depuis la discussion de l'accueil) : le texte arrive dans le message
     useEffect(() => {
         const prefill = new URLSearchParams(window.location.search).get('prefill');
         if (prefill) setData('message', prefill);
     }, []);
 
-    const submit = (e) => {
-        e.preventDefault();
-        post('/contact', { preserveScroll: true, forceFormData: true, onSuccess: () => reset() });
-    };
+    const libelle = projet !== null ? PROJETS[projet][en ? 1 : 0] : null;
+    const complet = (texte) => (libelle ? `${t('Projet', 'Project')} : ${libelle}\n\n${texte}` : texte);
 
-    const input = 'peer w-full px-0 pt-6 pb-3 bg-transparent border-0 border-b border-neutral-300 dark:border-neutral-700 text-lg text-neutral-900 dark:text-white placeholder-transparent focus:border-cyan-500 focus:ring-0 transition-colors';
-    const label = 'absolute left-0 top-1 font-mono text-[10px] font-bold uppercase tracking-widest text-neutral-400 peer-focus:text-cyan-500 transition-colors';
+    const envoyer = (e) => {
+        e.preventDefault();
+        transform((d) => ({ ...d, message: complet(d.message) }));
+        post('/contact', { preserveScroll: true, onSuccess: () => { reset(); setProjet(null); } });
+    };
 
     return (
         <BlueprintLayout>
@@ -46,130 +62,60 @@ export default function Contact() {
                 description="Un projet web ? Contactez Mr Dim's (Franck Dimitri), ingénieur logiciel Full Stack à Yaoundé, par WhatsApp, email ou formulaire. Réponse sous 24h."
                 breadcrumbs={[{ name: 'Contact', path: '/contact' }]}
             />
-
-            <MotionConfig reducedMotion="user">
-                <section className="relative pt-20 sm:pt-28 pb-28">
-                    <div className="bp-container grid lg:grid-cols-12 gap-16">
-                        <div className="lg:col-span-6">
-                            <motion.div
-                                className="flex items-center gap-3 font-mono text-xs font-bold uppercase tracking-widest text-cyan-600 dark:text-cyan-400 mb-6"
-                                initial={{ opacity: 0, y: 10 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ duration: 0.6, ease: EASE }}
-                            >
-                                <span className="relative flex w-2 h-2">
-                                    <span className="absolute inline-flex w-full h-full bg-cyan-500 opacity-75 animate-ping" />
-                                    <span className="relative inline-flex w-2 h-2 bg-cyan-500" />
-                                </span>
-                                {en ? 'Reply within 24h' : 'Réponse sous 24h'}
-                            </motion.div>
-
-                            <h1 className="font-black uppercase tracking-tighter leading-[0.88] text-neutral-900 dark:text-white text-[clamp(3.25rem,9vw,6.5rem)]">
-                                {getAutoLang() ? (
-                                    // Une seule phrase pour que Google Translate la traduise correctement
-                                    <SplitReveal text="Parlons-en." />
-                                ) : (
-                                <>
-                                <SplitReveal text={en ? "Let's" : 'Parlons-'} className="block" delay={0.1} />
-                                <span className="flex items-baseline">
-                                    <SplitReveal text={en ? 'talk' : 'en'} delay={0.35} />
-                                    <motion.span
-                                        className="text-cyan-500"
-                                        initial={{ scale: 0 }}
-                                        animate={{ scale: 1 }}
-                                        transition={{ delay: 0.8, type: 'spring', stiffness: 300, damping: 12 }}
-                                    >
-                                        .
-                                    </motion.span>
-                                </span>
-                                </>
-                                )}
-                            </h1>
-
-                            <div className="mt-14 border-t border-neutral-300 dark:border-neutral-800">
-                                {CHANNELS.map((c, i) => (
-                                    <Reveal key={c.label} delay={0.5 + i * 0.08} y={20}>
-                                        <a
-                                            href={c.href}
-                                            target={c.href.startsWith('http') ? '_blank' : undefined}
-                                            rel="noreferrer"
-                                            className="group relative flex items-center justify-between gap-4 py-5 border-b border-neutral-300 dark:border-neutral-800 overflow-hidden"
-                                        >
-                                            <span className="absolute inset-0 bg-neutral-900 dark:bg-white origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]" />
-                                            <span className="relative font-mono text-[11px] font-bold uppercase tracking-widest text-neutral-400 w-24 shrink-0 group-hover:translate-x-3 transition-transform duration-500">
-                                                {c.label}
-                                            </span>
-                                            <span translate="no" className="notranslate relative flex-1 truncate text-base sm:text-lg font-bold text-neutral-900 dark:text-white group-hover:text-white dark:group-hover:text-neutral-900 transition-colors duration-500">
-                                                {c.handle}
-                                            </span>
-                                            <ArrowUpRight className="relative w-5 h-5 shrink-0 text-neutral-400 group-hover:text-cyan-400 group-hover:rotate-45 group-hover:-translate-x-3 transition-all duration-500" />
+            <div className="pf pf-pp pf-ct" ref={racine}>
+                <section className="pf-cadre" data-zone="Contact">
+                    <div className="pf-ct-grille">
+                        <div className="pf-pp-tete">
+                            <p className="mono" data-apparait>{t('Disponible · réponse sous 24 h', 'Available · reply within 24 h')}</p>
+                            <h1 data-apparait style={{ '--r': 1 }}>{t('Parlons ', 'Let’s talk ')}<span className="pf-script">{t('projet', 'project')}</span>.</h1>
+                            <p className="chapo" data-apparait style={{ '--r': 2 }}>
+                                {t('Décrivez votre idée en quelques lignes. Je vous réponds avec les prochaines étapes.', 'Describe your idea in a few lines. I’ll reply with the next steps.')}
+                            </p>
+                            <ul className="pf-ct-canaux" data-apparait style={{ '--r': 3 }}>
+                                {CANAUX.map(([nom, poignee, url]) => (
+                                    <li key={nom}>
+                                        <a href={url} target={url.startsWith('mailto') ? undefined : '_blank'} rel="noreferrer">
+                                            <span className="mono">{nom}</span>
+                                            <strong className="notranslate" translate="no">{poignee}</strong>
+                                            <span aria-hidden="true">↗</span>
                                         </a>
-                                    </Reveal>
+                                    </li>
                                 ))}
-                            </div>
+                            </ul>
                         </div>
 
-                        <Reveal delay={0.4} className="lg:col-span-6">
-                            <form onSubmit={submit} className="relative p-7 sm:p-10 bg-white dark:bg-[#0A0D13] border border-neutral-200 dark:border-neutral-800 flex flex-col gap-8">
-                                <AnimatePresence>
-                                    {recentlySuccessful && (
-                                        <motion.div
-                                            initial={{ opacity: 0, height: 0 }}
-                                            animate={{ opacity: 1, height: 'auto' }}
-                                            exit={{ opacity: 0, height: 0 }}
-                                            className="p-4 bg-cyan-500/10 border border-cyan-500/30 text-blueprint-bluePrimary dark:text-blueprint-cyan text-xs font-mono font-bold uppercase tracking-wider"
-                                        >
-                                            {en ? 'Message sent ✓' : 'Message envoyé ✓'}
-                                        </motion.div>
-                                    )}
-                                </AnimatePresence>
-
-                                <div className="relative">
-                                    <input id="name" type="text" required value={data.name} onChange={e => setData('name', e.target.value)} placeholder=" " className={input} />
-                                    <label htmlFor="name" className={label}>{en ? 'Name' : 'Nom'}</label>
-                                    {errors.name && <p className="mt-1 text-xs text-red-500 font-mono">{errors.name}</p>}
-                                </div>
-                                <div className="relative">
-                                    <input id="email" type="email" required value={data.email} onChange={e => setData('email', e.target.value)} placeholder=" " className={input} />
-                                    <label htmlFor="email" className={label}>Email</label>
-                                    {errors.email && <p className="mt-1 text-xs text-red-500 font-mono">{errors.email}</p>}
-                                </div>
-                                <div className="relative">
-                                    <textarea id="message" rows="4" required value={data.message} onChange={e => setData('message', e.target.value)} placeholder=" " className={`${input} resize-none`} />
-                                    <label htmlFor="message" className={label}>{en ? 'Your project' : 'Votre projet'}</label>
-                                    {errors.message && <p className="mt-1 text-xs text-red-500 font-mono">{errors.message}</p>}
-                                </div>
-
-                                <label className="group inline-flex items-center gap-2 self-start cursor-pointer font-mono text-xs font-bold uppercase tracking-wider text-neutral-500 hover:text-cyan-500 transition-colors">
-                                    <Paperclip className="w-4 h-4 group-hover:-rotate-12 transition-transform" />
-                                    <span className="truncate max-w-[240px]">
-                                        {data.attachment ? data.attachment.name : (en ? 'Attach a file (optional)' : 'Joindre un fichier (optionnel)')}
-                                    </span>
-                                    <input
-                                        type="file"
-                                        className="hidden"
-                                        accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
-                                        onChange={e => setData('attachment', e.target.files[0])}
-                                    />
+                        <form className="pf-ct-form" onSubmit={envoyer} data-apparait style={{ '--r': 2 }}>
+                            <div className="pf-filtres pf-ct-puces" role="group" aria-label={t('Type de projet', 'Project type')}>
+                                {PROJETS.map(([fr, enTxt], i) => (
+                                    <button key={fr} type="button" className="mono" aria-pressed={projet === i} onClick={() => setProjet(projet === i ? null : i)}>{en ? enTxt : fr}</button>
+                                ))}
+                            </div>
+                            <div className="pf-ct-deux">
+                                <label className="pf-ct-champ">
+                                    <span className="mono">{t('Nom', 'Name')}</span>
+                                    <input type="text" required value={data.name} onChange={(e) => setData('name', e.target.value)} autoComplete="name" />
+                                    {errors.name && <em>{errors.name}</em>}
                                 </label>
-                                {errors.attachment && <p className="-mt-6 text-xs text-red-500 font-mono">{errors.attachment}</p>}
-
-                                <Magnetic strength={0.2} className="self-start">
-                                    <button
-                                        type="submit"
-                                        disabled={processing}
-                                        className="group relative inline-flex items-center gap-3 px-8 py-4 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-mono font-bold text-xs uppercase tracking-wider overflow-hidden disabled:opacity-50"
-                                    >
-                                        <span className="absolute inset-0 bg-cyan-500 translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]" />
-                                        <span className="relative">{processing ? '...' : (en ? 'Send' : 'Envoyer')}</span>
-                                        <ArrowUpRight className="relative w-4 h-4 group-hover:rotate-45 transition-transform duration-500" />
-                                    </button>
-                                </Magnetic>
-                            </form>
-                        </Reveal>
+                                <label className="pf-ct-champ">
+                                    <span className="mono">E-mail</span>
+                                    <input type="email" required value={data.email} onChange={(e) => setData('email', e.target.value)} autoComplete="email" />
+                                    {errors.email && <em>{errors.email}</em>}
+                                </label>
+                            </div>
+                            <label className="pf-ct-champ">
+                                <span className="mono">{t('Votre projet', 'Your project')}</span>
+                                <textarea rows="5" required value={data.message} onChange={(e) => setData('message', e.target.value)} />
+                                {errors.message && <em>{errors.message}</em>}
+                            </label>
+                            <div className="pf-ct-actions">
+                                <button type="submit" className="pf-cta" disabled={processing}>{processing ? t('Envoi…', 'Sending…') : t('Envoyer', 'Send')}<span aria-hidden="true">→</span></button>
+                                <a className="pf-lien" href={`https://wa.me/${WA}?text=${encodeURIComponent(complet(data.message) || t('Bonjour Franck', 'Hello Franck'))}`} target="_blank" rel="noopener noreferrer">{t('ou sur WhatsApp', 'or on WhatsApp')} ↗</a>
+                            </div>
+                            {recentlySuccessful && <p className="mono pf-ct-ok" role="status">{t('Message envoyé ✓ Je vous réponds sous 24 h.', 'Message sent ✓ I’ll reply within 24 h.')}</p>}
+                        </form>
                     </div>
                 </section>
-            </MotionConfig>
+            </div>
         </BlueprintLayout>
     );
 }

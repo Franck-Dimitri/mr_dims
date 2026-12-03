@@ -1,5 +1,8 @@
 /* Pages projets (/projects et /projects/{slug}) : même langage que l'accueil (accueil-dev.css), rangé sous .pf-pp */
 
+/* le cadre contient les marges de ses enfants : la dernière marge ne déborde pas sous la page (bande grise avant le pied) */
+.pf-pp>.pf-cadre{display:flow-root}
+
 /* ---------- en-tête de page ---------- */
 .pf-pp-tete{padding:110px 0 56px;max-width:980px}
 .pf-pp-tete h1{font-size:clamp(44px,6.4vw,104px);letter-spacing:-.06em;line-height:.92;margin:16px 0 26px}
