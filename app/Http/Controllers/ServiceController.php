@@ -49,7 +49,6 @@ class ServiceController extends Controller
         $otherServices = Service::where('is_active', true)
             ->where('id', '!=', $service->id)
             ->orderBy('position')
-            ->take(3)
             ->get();
 
         return Inertia::render('Services/Show', [
