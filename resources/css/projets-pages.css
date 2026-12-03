@@ -1,0 +1,112 @@
+/* Pages projets (/projects et /projects/{slug}) : même langage que l'accueil (accueil-dev.css), rangé sous .pf-pp */
+
+/* ---------- en-tête de page ---------- */
+.pf-pp-tete{padding:110px 0 56px;max-width:980px}
+.pf-pp-tete h1{font-size:clamp(44px,6.4vw,104px);letter-spacing:-.06em;line-height:.92;margin:16px 0 26px}
+.pf-pp-tete h1 .pf-script{font-family:var(--script);font-weight:700;font-size:1.1em;letter-spacing:0;color:var(--accent-texte);margin-left:.06em}
+.dark .pf-pp-tete h1 .pf-script{color:var(--accent)}
+.pf-pp-tete p.chapo{margin:0;max-width:560px;font-size:18px;line-height:1.65}
+.pf-pp-retour{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-size:12px}
+.pf-pp-retour:hover{color:var(--accent-texte)!important}
+
+/* ---------- liste : filtres par technologie ---------- */
+.pf-filtres{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 36px}
+.pf-filtres button{height:36px;padding:0 14px;border:1px solid var(--filet);background:var(--fond);color:var(--encre);font-size:12px;cursor:pointer;transition:background .25s,color .25s,border-color .25s}
+.pf-filtres button:hover{border-color:var(--accent)}
+.pf-filtres button[aria-pressed="true"]{background:var(--encre);color:var(--fond);border-color:var(--encre)}
+.pf-filtres button small{margin-left:6px;opacity:.6}
+
+/* ---------- liste : journal git (une ligne par projet sur une ligne verticale) ---------- */
+.pf-log{position:relative;margin:0 0 140px;padding:0;list-style:none;border-top:1px solid var(--filet)}
+.pf-log::before{content:'';position:absolute;left:18px;top:0;bottom:0;width:2px;background:color-mix(in oklab,var(--accent) 55%,transparent)}
+.pf-log li{position:relative}
+.pf-log a{position:relative;display:grid;grid-template-columns:170px 1fr auto;align-items:center;gap:28px;padding:30px 0;border-bottom:1px solid var(--filet);text-decoration:none;color:var(--encre);transition:background .35s}
+.pf-log a:hover,.pf-log a:focus-visible{background:color-mix(in oklab,var(--accent) 5%,transparent)}
+.pf-log-noeud{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding-left:48px;align-self:stretch;justify-content:center}
+.pf-log-noeud i{position:absolute;left:12px;top:50%;width:14px;height:14px;translate:0 -50%;rotate:45deg;background:var(--fond);border:2px solid var(--accent);transition:background .3s,scale .3s var(--out)}
+.pf-log a:hover .pf-log-noeud i{background:var(--accent);scale:1.25}
+.pf-log-noeud span{font-size:11px}
+.pf-log-titre{min-width:0}
+.pf-log-titre strong{display:block;font:600 clamp(24px,2.6vw,38px)/1.05 var(--titre);letter-spacing:-.045em;transition:translate .45s var(--out),color .3s}
+.pf-log a:hover .pf-log-titre strong{translate:10px 0;color:var(--accent-texte)}
+.dark .pf-log a:hover .pf-log-titre strong{color:var(--accent)}
+.pf-log-titre .sous{display:block;margin-top:6px;font-size:15px;color:var(--texte)}
+.pf-log-titre .pf-puces{margin-top:12px}
+.pf-log-fleche{font-size:22px;padding-right:8px;transition:translate .4s var(--out)}
+.pf-log a:hover .pf-log-fleche{translate:6px -6px}
+.pf-log-mini{display:none}
+.pf-log-vide{padding:60px 0;text-align:center}
+
+/* capture qui flotte et suit la souris au survol d'une ligne */
+.pf-apercu-flottant{position:fixed;left:0;top:0;z-index:40;width:380px;aspect-ratio:16/10;pointer-events:none;padding:8px;background:var(--carte);border:1px solid var(--filet);
+  box-shadow:0 40px 80px -30px rgb(10 13 18 / .45);opacity:0;scale:.85;transition:opacity .3s ease,scale .45s var(--out)}
+.pf-apercu-flottant.vu{opacity:1;scale:1}
+.pf-apercu-flottant img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+
+/* ---------- fiche projet ---------- */
+.pf-cas-meta{display:grid;grid-template-columns:repeat(4,1fr);margin:0 0 30px;border-top:1px solid var(--filet)}
+.pf-cas-meta div{padding:16px 18px 16px 0}
+.pf-cas-meta div+div{padding-left:18px;border-left:1px solid var(--filet)}
+.pf-cas-meta dt{font-size:11px;margin-bottom:8px} .pf-cas-meta dd{margin:0;font-size:20px;font-weight:600;letter-spacing:-.03em;color:var(--encre)}
+.pf-cas-meta dd.accent{color:var(--accent-texte)} .dark .pf-cas-meta dd.accent{color:var(--accent)}
+.pf-cas-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 26px;margin:0 0 60px}
+
+/* grande capture : se dévoile de bas en haut, léger zoom qui se relâche au scroll */
+.pf-cas-capture{margin:0 0 110px;padding:10px;background:var(--fond);border:1px solid var(--filet);box-shadow:0 50px 100px -60px rgb(10 13 18 / .45)}
+.pf-cas-capture .vue{position:relative;overflow:hidden;aspect-ratio:16/9;background:var(--surface);clip-path:inset(100% 0 0 0);transition:clip-path 1.3s cubic-bezier(.65,0,.2,1)}
+.pf-cas-capture.vu .vue{clip-path:inset(0)}
+.pf-cas-capture img{display:block;width:100%;height:100%;object-fit:cover;object-position:top;scale:1.08;transition:scale 2s var(--out)}
+.pf-cas-capture.vu img{scale:1}
+.pf-cas-capture .vitre-vide{display:grid;place-items:center;height:100%;font:700 160px/1 var(--titre);letter-spacing:-.06em;color:color-mix(in oklab,var(--encre) 14%,transparent)}
+
+/* corps : colonne collante (stack, fonctionnalités) + texte */
+.pf-cas-corps{display:grid;grid-template-columns:.8fr 1.6fr;gap:72px;align-items:start;margin:0 0 120px}
+.pf-cas-cote{position:sticky;top:110px;display:flex;flex-direction:column;gap:36px}
+.pf-cas-cote p.mono{margin:0 0 14px}
+.pf-cas-cote ul.pf-atouts-liste{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.pf-cas-cote ul.pf-atouts-liste li{position:relative;padding-left:20px;font-size:15px;line-height:1.5;color:var(--encre)}
+.pf-cas-cote ul.pf-atouts-liste li::before{content:'';position:absolute;left:0;top:.5em;width:8px;height:8px;background:var(--accent);rotate:45deg}
+.pf-cas-texte{min-width:0;font-size:17px;line-height:1.75;color:var(--texte)}
+.pf-cas-texte h2,.pf-cas-texte h3{color:var(--encre);letter-spacing:-.03em;line-height:1.15;margin:2em 0 .6em}
+.pf-cas-texte h2{font-size:30px} .pf-cas-texte h3{font-size:22px}
+.pf-cas-texte h2:first-child,.pf-cas-texte h3:first-child{margin-top:0}
+.pf-cas-texte p{margin:0 0 1.1em}
+.pf-cas-texte ul,.pf-cas-texte ol{margin:0 0 1.2em;padding-left:1.3em}
+.pf-cas-texte li{margin:.35em 0}
+.pf-cas-texte strong{color:var(--encre)}
+.pf-cas-texte code{font-family:var(--mono);font-size:.88em;padding:2px 6px;background:var(--surface)}
+.pf-cas-texte hr{border:0;border-top:1px solid var(--filet);margin:2.4em 0}
+.pf-cas-texte a{color:var(--accent-texte)}
+
+/* galerie */
+.pf-cas-galerie{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:0 0 120px}
+.pf-cas-galerie button{display:block;padding:8px;border:1px solid var(--filet);background:var(--carte);cursor:zoom-in}
+.pf-cas-galerie img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;transition:scale .6s var(--out)}
+.pf-cas-galerie button:hover img{scale:1.03}
+.pf-boite{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:4vh 4vw;background:rgb(8 10 14 / .86);cursor:zoom-out;animation:pf-boite .3s ease}
+.pf-boite img{max-width:100%;max-height:100%;box-shadow:0 40px 100px -30px #000}
+@keyframes pf-boite{from{opacity:0}}
+
+/* projet suivant */
+.pf-suivant{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;padding:70px 0 130px;border-top:1px solid var(--filet);text-decoration:none;color:var(--encre)}
+.pf-suivant .mono{display:block;margin-bottom:16px}
+.pf-suivant strong{display:block;font:600 clamp(40px,5.6vw,96px)/.95 var(--titre);letter-spacing:-.06em;transition:translate .5s var(--out),color .3s}
+.pf-suivant:hover strong{translate:14px 0;color:var(--accent-texte)}
+.dark .pf-suivant:hover strong{color:var(--accent)}
+.pf-suivant figure{margin:0;padding:8px;border:1px solid var(--filet);background:var(--carte);overflow:hidden}
+.pf-suivant figure img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;transition:scale .8s var(--out)}
+.pf-suivant:hover figure img{scale:1.05}
+
+@media (max-width:899px){
+  .pf-pp-tete{padding-top:80px}
+  .pf-log::before{left:14px}
+  .pf-log a{grid-template-columns:1fr;gap:12px;padding:24px 0 24px 40px}
+  .pf-log-noeud{flex-direction:row;gap:10px;padding-left:0;justify-content:flex-start} .pf-log-noeud i{left:-33px;top:7px;translate:none}
+  .pf-log-fleche{display:none} .pf-log-mini{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:top;border:1px solid var(--filet)}
+  .pf-apercu-flottant{display:none}
+  .pf-cas-meta{grid-template-columns:1fr 1fr!important} .pf-cas-meta div:nth-child(3){padding-left:0;border-left:0}
+  .pf-cas-corps{grid-template-columns:1fr;gap:40px} .pf-cas-cote{position:static}
+  .pf-cas-galerie{grid-template-columns:1fr} .pf-suivant{grid-template-columns:1fr}
+}
+@media (hover:none){.pf-apercu-flottant{display:none}}
+@media (prefers-reduced-motion:reduce){.pf-cas-capture .vue{clip-path:none;transition:none}.pf-cas-capture img{scale:1;transition:none}}
