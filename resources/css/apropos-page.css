@@ -1,0 +1,85 @@
+/* Page À propos (/about) : même langage que l'accueil, rangé sous .pf-ap (s'appuie sur projets-pages.css et services-pages.css) */
+
+/* ---------- présentation ---------- */
+.pf-ap-hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:64px;align-items:end;padding-bottom:56px}
+.pf-ap-hero .pf-pp-tete{padding-bottom:0}
+.pf-ap-hero h1{font-size:clamp(44px,5.8vw,96px)}
+.pf-ap-nom{margin:0 0 22px!important;color:var(--accent-texte)!important} .dark .pf-ap-nom{color:var(--accent)!important}
+.pf-ap-portrait{margin:0;padding:10px;border:1px solid var(--filet);background:var(--fond);box-shadow:0 50px 100px -60px rgb(10 13 18 / .45)}
+.pf-ap-portrait .vue{overflow:hidden;aspect-ratio:5/6;background:var(--surface);clip-path:inset(100% 0 0 0);transition:clip-path 1.3s cubic-bezier(.65,0,.2,1) .2s}
+.pf-ap-portrait.vu .vue{clip-path:inset(0)}
+.pf-ap-portrait img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 20%;filter:grayscale(1);scale:1.12;transition:scale 2s var(--out),filter .7s ease}
+.pf-ap-portrait.vu img{scale:1}
+.pf-ap-portrait:hover img{filter:grayscale(0)}
+.pf-ap-portrait figcaption{display:flex;justify-content:space-between;gap:12px;padding:10px 2px 0;font-size:11px}
+.pf-ap-faits{margin-bottom:130px}
+.pf-ap-faits dd small{font-size:14px;font-weight:500;color:var(--attenue)}
+
+/* ---------- parcours : journal git sur deux branches ---------- */
+.pf-ap-parcours{margin:0 0 130px}
+.pf-ap-journal{display:grid;grid-template-columns:280px minmax(0,1fr);gap:40px;align-items:start}
+.pf-ap-annee{position:sticky;top:120px}
+.pf-ap-annee span{display:block;font:600 clamp(80px,9vw,150px)/.9 var(--titre);letter-spacing:-.07em;color:var(--encre);animation:pf-annee .6s var(--out)}
+@keyframes pf-annee{from{opacity:0;translate:0 28%}}
+.pf-ap-annee p{margin:22px 0 0;line-height:2}
+.pf-ap-annee p i{display:inline-block;width:9px;height:9px;rotate:45deg;margin-right:12px}
+.pf-ap-annee p i.f{border:2px solid var(--encre)} .pf-ap-annee p i.p{background:var(--accent)}
+
+.pf-ap-graphe{position:relative;padding-left:84px;--p:0}
+.pf-ap-graphe .voie{position:absolute;top:8px;bottom:0;width:2px;background:var(--filet)}
+.pf-ap-graphe .voie.f{left:14px} .pf-ap-graphe .voie.p{left:46px}
+.pf-ap-graphe .voie::after{content:'';position:absolute;inset:0;transform:scaleY(var(--p));transform-origin:top}
+.pf-ap-graphe .voie.f::after{background:var(--encre)}
+.pf-ap-graphe .voie.p::after{background:var(--accent)}
+.pf-ap-log{margin:0;padding:0;list-style:none}
+.pf-ap-log>li{position:relative;padding:0 0 60px;opacity:.32;transition:opacity .5s ease}
+.pf-ap-log>li.passe{opacity:1}
+.pf-ap-log>li:last-child{padding-bottom:0}
+.pf-ap-log .noeud{position:absolute;top:2px;width:16px;height:16px;rotate:45deg;background:var(--fond);border:2px solid var(--attenue);transition:background .35s,border-color .35s,scale .45s var(--out)}
+.pf-ap-log>li.form .noeud{left:-77px} .pf-ap-log>li.pro .noeud,.pf-ap-log>li.tete .noeud{left:-45px}
+.pf-ap-log>li.form.passe .noeud{background:var(--encre);border-color:var(--encre);scale:1.1}
+.pf-ap-log>li.pro.passe .noeud{background:var(--accent);border-color:var(--accent);scale:1.1}
+/* trait qui relie un commit de formation à sa branche, pour que la lecture reste sur une seule colonne de texte */
+.pf-ap-log>li.form::before{content:'';position:absolute;left:-61px;top:10px;width:50px;border-top:1px dashed var(--filet)}
+.pf-ap-log>li p.mono{margin:0 0 8px}
+.pf-ap-log h3{font-size:clamp(22px,2.2vw,30px);letter-spacing:-.04em;line-height:1.12;margin:0 0 10px}
+.pf-ap-log h3 .org{color:var(--attenue);font-weight:500}
+.pf-ap-log>li.pro h3 .org{color:var(--accent-texte)} .dark .pf-ap-log>li.pro h3 .org{color:var(--accent)}
+.pf-ap-log .texte{margin:0;max-width:620px;font-size:16px;line-height:1.65;color:var(--texte)}
+.pf-ap-log .pf-puces{margin-top:14px}
+.pf-ap-log>li.form h3{font-size:clamp(19px,1.7vw,23px)}
+/* HEAD : dernier commit, accent et onde */
+.pf-ap-log>li.tete .noeud{width:20px;height:20px;left:-47px;top:0;background:var(--accent);border-color:var(--accent)}
+.pf-ap-log>li.tete.passe .noeud::after{content:'';position:absolute;inset:-2px;border:2px solid var(--accent);animation:pf-onde 1.8s ease-out infinite}
+@keyframes pf-onde{to{scale:2.4;opacity:0}}
+.pf-ap-log>li.tete p.mono{color:var(--accent-texte)} .dark .pf-ap-log>li.tete p.mono{color:var(--accent)}
+
+/* ---------- stack : arborescence qui s'écrit ligne à ligne ---------- */
+.pf-ap-stack{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:64px;align-items:start;margin:0 0 120px}
+.pf-ap-arbre{margin:0;padding:30px 34px;border:1px solid var(--filet);background:var(--surface);font:400 15px/1.9 var(--mono);color:var(--attenue);overflow-x:auto}
+.pf-ap-arbre .l{display:inline;opacity:0;transition:opacity .3s ease;transition-delay:calc(var(--n)*45ms)}
+.pf-ap-arbre.vu .l{opacity:1}
+.pf-ap-arbre b{color:var(--encre);font-weight:600}
+.pf-ap-arbre em{font-style:normal;color:var(--encre);transition:color .2s}
+.pf-ap-arbre .l:hover em{color:var(--accent-texte)} .dark .pf-ap-arbre .l:hover em{color:var(--accent)}
+.pf-ap-arbre .bilan{display:inline-block;margin-top:12px}
+
+@media (max-width:899px){
+  .pf-ap-hero{grid-template-columns:1fr;gap:40px}
+  .pf-ap-portrait{max-width:420px}
+  .pf-ap-faits{grid-template-columns:1fr 1fr!important;margin-bottom:90px}
+  .pf-ap-journal{grid-template-columns:1fr;gap:0}
+  .pf-ap-annee{display:none}
+  .pf-ap-graphe{padding-left:60px}
+  .pf-ap-graphe .voie.f{left:8px} .pf-ap-graphe .voie.p{left:32px}
+  .pf-ap-log>li.form .noeud{left:-59px} .pf-ap-log>li.pro .noeud{left:-35px} .pf-ap-log>li.tete .noeud{left:-37px}
+  .pf-ap-log>li.form::before{left:-45px;width:38px}
+  .pf-ap-log>li{padding-bottom:44px}
+  .pf-ap-stack{grid-template-columns:1fr;gap:30px}
+  .pf-ap-arbre{padding:22px 20px;font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){
+  .pf-ap-portrait .vue{clip-path:none;transition:none} .pf-ap-portrait img{scale:1;transition:filter .3s}
+  .pf-ap-annee span{animation:none} .pf-ap-log>li.tete.passe .noeud::after{animation:none}
+  .pf-ap-arbre .l{opacity:1;transition:none}
+}
