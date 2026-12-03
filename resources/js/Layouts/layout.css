@@ -1,0 +1,25 @@
+/* Layout public (BlueprintLayout.jsx) : transition de thème et bulle des cookies */
+
+/* changement de mode : l'ancienne vue reste dessous, la nouvelle s'étend en cercle (clip-path animé par le script) */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-old(root){z-index:1}
+::view-transition-new(root){z-index:2}
+
+/* bulle des cookies : fixe, carrée, discrète ; ne prend aucune place dans la page */
+.bulle-cookies{position:fixed;left:20px;bottom:20px;z-index:55;width:min(340px,calc(100vw - 40px));padding:16px 18px 16px;
+  background:rgb(255 255 255 / .96);border:1px solid rgb(10 13 18 / .12);box-shadow:0 30px 60px -30px rgb(10 13 18 / .4);backdrop-filter:blur(10px);
+  font-family:'Space Grotesk',system-ui,sans-serif;color:#0A0D12}
+.dark .bulle-cookies{background:rgb(11 15 25 / .96);border-color:rgb(255 255 255 / .12);color:#F1F5F9;box-shadow:0 30px 60px -30px rgb(0 0 0 / .7)}
+.bulle-cookies-tete{display:flex;align-items:center;gap:9px;margin:0 0 8px;font:500 11px 'JetBrains Mono',ui-monospace,monospace;color:#6B7280}
+.dark .bulle-cookies-tete{color:#8A94A6}
+.bulle-cookies-tete i{width:8px;height:8px;background:#06B6D4;rotate:45deg}
+.bulle-cookies-texte{margin:0 0 14px;font-size:14px;line-height:1.5}
+.bulle-cookies-actions{display:flex;align-items:center;gap:18px}
+.bulle-cookies-actions button{font:600 13px 'Space Grotesk',system-ui,sans-serif!important;cursor:pointer;border:0}
+.bulle-cookies-actions .oui{height:38px;padding:0 18px;background:#0A0D12;color:#F1F5F9;transition:background .25s,color .25s}
+.bulle-cookies-actions .oui:hover{background:#06B6D4;color:#04121A}
+.dark .bulle-cookies-actions .oui{background:#F1F5F9;color:#0A0D12}
+.bulle-cookies-actions .non{padding:0;background:none;color:inherit;opacity:.65;border-bottom:1px solid currentColor}
+.bulle-cookies-actions .non:hover{opacity:1}
+/* sur mobile, la barre de navigation est rangée en bas à gauche : la bulle se pose au-dessus */
+@media (max-width:767px){.bulle-cookies{left:12px;right:12px;width:auto;bottom:76px}}
