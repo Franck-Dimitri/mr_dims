@@ -137,15 +137,10 @@ export default function BlueprintLayout({ children, piedRevele = false }) {
                             ? 'bg-white/85 dark:bg-[#0A0D13]/85 border-neutral-200/80 dark:border-white/10 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.25)]'
                             : 'bg-white/50 dark:bg-white/[0.04] border-neutral-200/50 dark:border-white/[0.06]'
                     }`}>
-                        {/* Logo : point cyan + MR DIM'S */}
-                        <Link href="/" className="group flex items-center gap-2 shrink-0" onClick={() => setIsMobileMenuOpen(false)}>
-                            <motion.span
-                                className="w-2.5 h-2.5 bg-cyan-500 shadow-[0_0_12px_rgba(6,182,212,0.7)]"
-                                animate={{ rotate: docked ? 45 : 0 }}
-                                whileHover={{ rotate: 90 }}
-                                transition={{ type: 'spring', stiffness: 300, damping: 12 }}
-                            />
-                            <span className="notranslate font-bold text-sm tracking-wider text-neutral-900 dark:text-white uppercase whitespace-nowrap" translate="no">Mr Dim's</span>
+                        {/* Logo : bloc md.dev (version bleue, claire ou sombre selon le thème) */}
+                        <Link href="/" className="group flex items-center shrink-0" onClick={() => setIsMobileMenuOpen(false)} aria-label="Mr Dim's, accueil">
+                            <img src="/logo/mrdims-complet-bleu-clair.svg" alt="Mr Dim's" width="96" height="34" className="h-[30px] w-auto dark:hidden transition-transform duration-300 group-hover:-translate-y-px" />
+                            <img src="/logo/mrdims-complet-bleu-sombre.svg" alt="" aria-hidden="true" width="96" height="34" className="h-[30px] w-auto hidden dark:block transition-transform duration-300 group-hover:-translate-y-px" />
                         </Link>
 
                         {/* Onglets : seulement en haut, sur grand écran */}
@@ -290,13 +285,10 @@ export default function BlueprintLayout({ children, piedRevele = false }) {
                             
                             {/* Colonne 1 (Gauche) : Logo Stylisé, Bio et Boutons Sociaux Carrés (GitHub, X, Instagram, Facebook, Mail) */}
                             <div className="md:col-span-5 space-y-4">
-                                <div className="flex items-center gap-2.5">
-                                    <div className="w-5 h-5 bg-neutral-900 dark:bg-white flex items-center justify-center relative rounded-none">
-                                        <span className="w-2 h-2 bg-cyan-500 absolute -bottom-0.5 -right-0.5"></span>
-                                    </div>
-                                    <h3 translate="no" className="notranslate text-base font-bold tracking-tight text-neutral-900 dark:text-white uppercase">
-                                        Mr Dim's Dev
-                                    </h3>
+                                <div className="flex items-center gap-3">
+                                    <img src="/logo/mrdims-complet-bleu-clair.svg" alt="Mr Dim's" width="110" height="40" className="h-9 w-auto dark:hidden" />
+                                    <img src="/logo/mrdims-complet-bleu-sombre.svg" alt="" aria-hidden="true" width="110" height="40" className="h-9 w-auto hidden dark:block" />
+                                    <span className="sr-only">Mr Dim's Dev</span>
                                 </div>
                                 <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 leading-relaxed max-w-sm">
                                     <span translate="no" className="notranslate font-semibold text-neutral-700 dark:text-neutral-200">Franck Dimitri Kouongme Mbouom</span>, développeur Full-Stack à Yaoundé spécialisé en Laravel, React et TypeScript. Je conçois des applications web utiles, rapides et maintenables.
