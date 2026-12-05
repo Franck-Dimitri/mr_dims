@@ -36,8 +36,9 @@
         {{-- Contexte lisible par les IA (spécification llmstxt.org) --}}
         <link rel="alternate" type="text/markdown" href="{{ url('/llms.txt') }}" title="llms.txt">
 
-        <link rel="icon" type="image/x-icon" href="/icone.ico">
-        <link rel="apple-touch-icon" href="/icone.ico">
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+        <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="48x48">
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
