@@ -7,6 +7,7 @@ import Ordinateur3D from '@/Components/Fond/Ordinateur3D';
 import { useLanguage } from '@/Context/LanguageContext';
 import { arrivee, fenetre, calendrier, encadrer } from '@/effets/portfolio';
 import Discussion from '@/Components/Accueil/Discussion';
+import Ouverture from '@/Components/Accueil/Ouverture';
 import { galerie } from '@/effets/journal';
 import { apropos } from '@/effets/apropos';
 import { badgeApropos } from '@/effets/badge';
@@ -193,8 +194,9 @@ export default function Accueil({ projects = [], blogs = [], services = [] }) {
     });
     const avecImage = projets.filter((p) => p.cover_image);
 
-    // Arrivée du hero avant le premier affichage (pas de clignotement)
-    useIsoLayoutEffect(() => arrivee(racine.current.querySelector('[data-arrivee]')), []);
+    // Ouverture (logo, ordinateur, « Découvrir qui je suis ») puis arrivée du hero
+    const [ouvertureFinie, setOuvertureFinie] = useState(false);
+    useIsoLayoutEffect(() => (ouvertureFinie ? arrivee(racine.current.querySelector('[data-arrivee]')) : undefined), [ouvertureFinie]);
 
     useEffect(() => {
         const $ = (s) => racine.current.querySelector(s);
@@ -229,6 +231,7 @@ export default function Accueil({ projects = [], blogs = [], services = [] }) {
 
     return (
         <BlueprintLayout piedRevele>
+            <Ouverture lang={lang} onFin={() => setOuvertureFinie(true)} />
             <SEO
                 title="Mr Dim's — Franck Dimitri Kouongme Mbouom, Ingénieur Logiciel Full Stack à Yaoundé"
                 description="Mr Dim's, c'est Franck Dimitri Kouongme Mbouom, ingénieur logiciel Full Stack à Yaoundé (Cameroun) : applications web Laravel et React, paiements Mobile Money et déploiement."

@@ -56,6 +56,9 @@
         {{-- Accueil : le hero reste masqué jusqu'au lancement de son arrivée ; jamais plus de 2,5 s --}}
         <script>
             if (location.pathname === '/') {
+                var vue = false; try { vue = sessionStorage.getItem('mrdims-ouverture') === '1'; } catch (e) {}
+                if (vue || matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('intro-vue');
+                else document.documentElement.classList.add('intro-active');
                 document.documentElement.classList.add('avant-arrivee');
                 setTimeout(function () { document.documentElement.classList.remove('avant-arrivee'); }, 2500);
             }
